@@ -1,163 +1,442 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #08090c;
-  --color-bg-soft: #0d0f14;
-  --color-bg-elevated: #14161d;
-  --color-fg: #f2f2f4;
-  --color-fg-muted: #a1a2ab;
-  --color-fg-faint: #71727c;
-  --color-accent: #0a84ff;
-  --color-accent-soft: #4aa3ff;
-  --color-border: rgba(255, 255, 255, 0.09);
-  --color-glass: rgba(255, 255, 255, 0.045);
+  --color-ground: #e8eae6;
+  --color-paper: #f6f7f4;
+  --color-raised: #ffffff;
+  --color-ink: #14181b;
+  --color-soft: #4d565b;
+  --color-line: rgb(20 24 27 / 0.16);
+  --color-action: #14181b;
+  --color-action-hover: #2c3439;
+  --color-on-action: #ffffff;
+  --color-night: #15191c;
+  --color-night-raised: #1e2327;
+  --color-night-soft: #a6afb3;
+  --color-night-line: rgb(255 255 255 / 0.14);
+  --color-running: #178a3c;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    "Segoe UI", system-ui, sans-serif;
-  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
 
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Follows the system. The 3D scene switches with it. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ground: #0f1316;
+    --color-paper: #171c20;
+    --color-raised: #232a30;
+    --color-ink: #f0f2f0;
+    --color-soft: #a8b1b6;
+    --color-line: rgb(255 255 255 / 0.15);
+    --color-action: #f0f2f0;
+    --color-action-hover: #ffffff;
+    --color-on-action: #14181b;
+    --color-night: #1a2025;
+    --color-night-raised: #283037;
+    --color-running: #3ecf68;
+  }
+}
+
 @layer base {
   html {
+    color-scheme: light dark;
     scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
   }
   body {
-    background-color: var(--color-bg);
-    color: var(--color-fg);
+    background-color: var(--color-ground);
+    color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    @media (width >= 64rem) {
+      font-size: 1.0625rem;
+      line-height: 1.55;
+    }
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
+  h1,
+  h2 {
+    font-stretch: 116%;
+    font-weight: 680;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(2rem, 9.6vw, 2.75rem);
+    @media (width >= 64rem) {
+      font-size: clamp(3rem, 1.2rem + 3.6vw, 4.25rem);
+    }
+  }
+  h2 {
+    font-size: clamp(1.625rem, 7.6vw, 2.25rem);
+    @media (width >= 64rem) {
+      font-size: clamp(2.25rem, 1.3rem + 2.1vw, 3.25rem);
+    }
+  }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
-    background: color-mix(in srgb, var(--color-accent) 32%, transparent);
+    background: #ffd84d;
+    color: #14181b;
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-    border-radius: 6px;
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
   }
 }
 
-@utility glass {
-  background-color: var(--color-glass);
-  border: 1px solid var(--color-border);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
+@utility wrap {
+  width: min(100% - 3rem, 82rem);
+  margin-inline: auto;
 }
 
+@utility press {
+  transition:
+    scale 160ms var(--ease-apple),
+    background-color 160ms ease,
+    color 160ms ease;
+  &:active {
+    scale: 0.97;
+    transition-duration: 100ms;
+  }
+}
+
+@utility underlined {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 160ms ease;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* The 3D chapters. The scene lies behind them, so only their controls catch the pointer. */
+.yard-canvas {
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+[data-yard="live"] .yard-canvas {
+  opacity: 1;
+}
+.chapter {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chapter[data-chapter="compose"],
+  .chapter[data-chapter="files"],
+  .chapter[data-chapter="migration"] {
+    height: 270vh;
+  }
+  .chapter[data-chapter="kernels"],
+  .chapter[data-chapter="restart"] {
+    height: 220vh;
+  }
+  .step {
+    transition: opacity 250ms ease, border-color 250ms ease;
+  }
+}
+
+/* Still pictures in place of the scene. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  /* Fades and colors stay. Only what moves is dropped. */
   *,
   ::before,
   ::after {
     transition-property: color, background-color, border-color, opacity !important;
-  }
-  .reveal {
-    transform: none !important;
-  }
-  .hero-glow,
-  .marquee-track {
     animation: none !important;
   }
-}
-
-@layer base {
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    pointer-events: none;
-    opacity: 0.35;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  .press:active {
+    scale: 1;
+  }
+  .lift svg,
+  .tilted {
+    translate: none !important;
+    transform: none !important;
   }
 }
 
-@keyframes caret-blink {
-  0%, 45% { opacity: 1; }
-  55%, 100% { opacity: 0; }
+@custom-variant still {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  [data-yard="still"] & {
+    @slot;
+  }
 }
 
-.terminal-caret {
-  animation: caret-blink 0.9s steps(1) infinite;
+@layer components {
+  .chapter-text {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .yard-canvas {
+    @variant still {
+      display: none;
+    }
+  }
+  .chapter-still {
+    display: none;
+    @variant still {
+      display: block;
+    }
+  }
 }
 
-.faq-item summary {
-  transition: color 150ms ease;
+[data-yard="still"] .chapter {
+  height: auto;
 }
 
-.faq-item[open] summary {
-  color: var(--color-accent-soft);
+/* A sideways drag turns the stack, an upward one still scrolls the page. */
+[data-yard="live"] {
+  touch-action: pan-y;
+}
+[data-yard="live"][data-turning] {
+  cursor: grabbing;
+  user-select: none;
 }
 
+.menu::backdrop {
+  background: rgb(0 0 0 / 0.3);
+}
+
+/* Everything below the 3D chapters follows the scroll through --enter, set by useEnter. It is 1 where nothing sets it. */
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* The app window rises from the ground and stands up. */
+.stage {
+  perspective: 1900px;
+  perspective-origin: 50% 20%;
+}
+.window {
+  transform-origin: 50% 100%;
+  transform: translateY(calc((1 - var(--enter, 1)) * 5rem)) rotateX(calc((1 - var(--enter, 1)) * 38deg)) scale(calc(0.9 + var(--enter, 1) * 0.1));
+  filter: drop-shadow(0 40px 60px rgb(0 0 0 / 0.5));
+}
+.screens-light {
+  background:
+    radial-gradient(60rem 34rem at 50% 62%, rgb(64 132 255 / 0.3), transparent 70%),
+    linear-gradient(to bottom, transparent 60%, rgb(0 0 0 / 0.28));
+}
+
+.hotspot {
+  cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hotspot:hover {
+    background-color: rgb(255 255 255 / 0.09);
+    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.4);
+  }
+}
+.hotspot[data-hint] {
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.65);
+  animation: hint 1.8s ease-out 5;
+}
+@keyframes hint {
+  from {
+    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.8), 0 0 0 0 rgb(255 255 255 / 0.4);
+  }
+  to {
+    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.5), 0 0 0 16px rgb(255 255 255 / 0);
+  }
+}
+
+/* The six containers land on top of the log, one after the other. */
+.landing-row {
+  --drop: -4rem;
+  @media (width >= 64rem) {
+    --drop: -9rem;
+  }
+}
+.landing-row > * {
+  --mine: clamp(0, (var(--enter, 1) * 2.2 - var(--place) * 0.22), 1);
+  transform: translateY(calc((1 - var(--mine)) * (1 - var(--mine)) * var(--drop))) rotate(calc((1 - var(--mine)) * var(--lean)));
+  opacity: calc(var(--mine) * 4);
+}
+.lift svg {
+  transition: translate 180ms var(--ease-apple);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover svg {
+    translate: 0 -5px;
+  }
+}
+.lift:active svg {
+  translate: 0 1px;
+  transition-duration: 80ms;
+}
+
+.cable-pulse {
+  stroke-dasharray: 9 100;
+  animation: cable-run 420ms cubic-bezier(0.4, 0, 0.7, 1) both;
+}
+@keyframes cable-run {
+  from {
+    stroke-dashoffset: 10;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Our column of the comparison, painted like a container. */
+.painted-column {
+  background-color: #1f52cf;
+  background-image: repeating-linear-gradient(90deg, transparent 0 22px, rgb(0 0 0 / 0.1) 22px 30px, rgb(0 0 0 / 0.16) 30px 48px, rgb(255 255 255 / 0.07) 48px 54px);
+  box-shadow: inset 0 0 0 5px #1a45b2;
+}
+.row > * {
+  border-bottom: 1px solid var(--color-line);
+}
+.row > .on-paint {
+  border-bottom-color: rgb(255 255 255 / 0.2);
+}
+
+.question summary::-webkit-details-marker {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .question summary svg {
+    transition: rotate 250ms var(--ease-apple), translate 250ms var(--ease-apple);
+  }
+  .question summary:hover svg {
+    translate: -4px 0;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .faq-item {
+  .question {
     interpolate-size: allow-keywords;
   }
-  .faq-item::details-content {
+  .question::details-content {
     height: 0;
+    opacity: 0;
     overflow: clip;
-    transition:
-      height 250ms var(--ease-apple),
-      content-visibility 250ms allow-discrete;
+    transition: height 280ms var(--ease-apple), opacity 200ms ease, content-visibility 280ms allow-discrete;
   }
-  .faq-item[open]::details-content {
+  .question[open]::details-content {
     height: auto;
+    opacity: 1;
   }
 }
 
-.hero-glow {
-  animation: glow-breathe 9s ease-in-out infinite;
+/* The inside of a container, behind its two doors. */
+.doors-room {
+  position: relative;
+  min-height: 100svh;
+  background-color: #0b2a78;
+  background-image:
+    radial-gradient(50rem 34rem at 50% 36%, rgb(150 196 255 / 0.42), transparent 72%),
+    linear-gradient(to bottom, rgb(3 10 34 / 0.75), transparent 22%, transparent 70%, rgb(3 10 34 / 0.85)),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 34px, rgb(0 0 0 / 0.16) 34px 44px, rgb(0 0 0 / 0.24) 44px 74px, rgb(255 255 255 / 0.05) 74px 84px);
+}
+.doors-canvas {
+  display: none;
+}
+.doors-anchor {
+  top: 0;
+}
+[data-doors].doors {
+  height: 240vh;
+}
+[data-doors] .doors-room {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+[data-doors] .doors-canvas {
+  display: block;
+}
+[data-doors] .doors-anchor {
+  bottom: 100svh;
+  top: auto;
+}
+[data-doors] .doors-content {
+  transform: scale(calc(0.86 + var(--open, 0) * 0.14));
+  opacity: calc(0.2 + var(--open, 0) * 1.4);
+}
+.tilted {
+  transform: rotateY(calc(var(--lean-x, 0) * 34deg)) rotateX(calc(var(--lean-y, 0) * -34deg));
+  transition: transform 220ms var(--ease-apple);
 }
 
-@keyframes glow-breathe {
-  0%, 100% { opacity: 0.5; transform: translateY(0); }
-  50% { opacity: 0.8; transform: translateY(-16px); }
+.parked > * {
+  --mine: clamp(0, (var(--enter, 1) * 1.9 - var(--place, 0) * 0.16), 1);
+  transform: translateX(calc((1 - var(--mine)) * 60vw));
 }
+.parked > :nth-child(2) { --place: 1; }
+.parked > :nth-child(3) { --place: 2; }
+.parked > :nth-child(4) { --place: 3; }
+.parked > :nth-child(5) { --place: 4; }
+.parked > :nth-child(6) { --place: 5; }
 
-.split-line {
-  overflow: hidden;
-}
-
-.hero-scene {
-  /* Fades out toward the screenshot, and stays dim behind the text so that no bright cube makes it hard to read. */
-  mask-image:
-    linear-gradient(to bottom, black 55%, transparent 96%),
-    radial-gradient(ellipse 44rem 38rem at 50% 24rem, rgb(0 0 0 / 0.25) 55%, black);
-  mask-composite: intersect;
-}
-
-@keyframes marquee-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.marquee-track {
-  animation: marquee-scroll 36s linear infinite;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .marquee:hover .marquee-track {
-    animation-play-state: paused;
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
-
-@utility bezel {
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--color-border);
-  border-radius: 1.5rem;
-  padding: 0.375rem;
+.log-line {
+  animation: line-in 200ms var(--ease-apple);
 }
 
-@utility bezel-core {
-  border-radius: calc(1.5rem - 0.375rem);
-  overflow: hidden;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
-  background-color: var(--color-bg-soft);
+/* A new screen is wiped in over the old one. */
+@keyframes screen-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.screen-picture {
+  animation: screen-in 260ms var(--ease-apple);
+}
+@keyframes words-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.screen-words {
+  animation: words-in 220ms var(--ease-apple);
+}
+@keyframes above-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+.window-above {
+  animation: above-in 260ms var(--ease-apple);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.menu-above {
+  transform-origin: 80% 0;
+  animation: menu-in 180ms var(--ease-apple);
 }

@@ -1,48 +1,30 @@
-import { site, legal, download } from "@/lib/content";
 import { Button } from "@/components/Button";
-import { Reveal } from "@/components/Reveal";
-import { SplitReveal } from "@/components/SplitReveal";
+import { SendToMac } from "@/components/SendToMac";
+import { Doors } from "@/components/yard/Doors";
+import { TiltedIcon } from "@/components/TiltedIcon";
+import { download, site } from "@/lib/content";
 
 export function Download() {
   return (
-    <section
-      id="download"
-      className="relative overflow-hidden border-t border-border px-5 py-24"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-72 w-[720px] max-w-[120vw] -translate-x-1/2 rounded-full"
-        style={{
-          background:
-            "radial-gradient(50% 50% at 50% 50%, rgba(10,132,255,0.16), transparent 70%)",
-          filter: "blur(40px)",
-        }}
-      />
-      <div className="mx-auto max-w-3xl text-center">
-        <SplitReveal
-          as="h2"
-          className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl"
-        >
-          {download.title}
-        </SplitReveal>
-        <Reveal delay={0.15}>
-          <p className="mx-auto mt-4 max-w-xl text-lg text-fg-muted">
-            {download.subtitle}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Button href={site.releases} icon="download" external>
-              Download for macOS
-            </Button>
-            <Button href={site.repo} variant="secondary" icon="github" external>
-              View on GitHub
-            </Button>
-          </div>
-          <p className="mt-4 text-sm text-fg-faint">
-            {site.requirements} · {download.note}
-          </p>
-          <p className="mt-2 text-xs text-fg-faint">{legal.short}</p>
-        </Reveal>
+    <Doors>
+      <div className="wrap relative flex h-full flex-col items-center justify-center gap-6 pb-8 pt-24 text-center lg:gap-8">
+        <TiltedIcon />
+        <h2 className="max-w-[16ch] lg:text-[4rem]">{download.title}</h2>
+        <div className="flex gap-3">
+          <SendToMac look="onColor" />
+          <Button href={site.releases} look="onColor" className="inline-flex max-lg:pointer-coarse:hidden">
+            Download for macOS
+          </Button>
+        </div>
+        <dl className="mt-2 grid w-full max-w-[64rem] gap-x-8 gap-y-3 text-left text-[0.9375rem] sm:grid-cols-2 lg:mt-6 lg:grid-cols-5">
+          {download.facts.map(([name, value]) => (
+            <div key={name} className="border-t border-white/25 pt-2.5 max-sm:grid max-sm:grid-cols-[5.5rem_1fr]">
+              <dt className="text-white/70">{name}</dt>
+              <dd className="leading-snug">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    </section>
+    </Doors>
   );
 }

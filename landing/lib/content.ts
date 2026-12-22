@@ -1,343 +1,225 @@
-import type { IconName } from "@/components/Icon";
-
 export const site = {
   name: "Container Desktop",
-  tagline: "The native Mac app for Apple's container runtime",
+  tagline: "The Mac app for Apple's container runtime",
   description:
-    "Container Desktop is a free, open source Mac app for Apple's container runtime. Run whole Compose stacks with combined live logs, browse and edit the files inside containers, manage images, volumes, and networks, and move over from Docker with your data.",
+    "Container Desktop is a free, open source Mac app for Apple's container runtime. Launch Compose files as stacks, browse and edit the files inside containers, manage images, volumes, and networks, and move over from Docker with your data.",
   url: "https://container-desktop.vercel.app",
   repo: "https://github.com/marcelbaklouti/container-desktop",
   releases: "https://github.com/marcelbaklouti/container-desktop/releases/latest",
-  version: "1.8.0",
-  requirements: "Apple Silicon · macOS 26 Tahoe or later",
+  composeFile: "https://github.com/marcelbaklouti/container-desktop/blob/main/examples/meridian/compose.yaml",
+  issues: "https://github.com/marcelbaklouti/container-desktop/issues/new",
+  license: "https://github.com/marcelbaklouti/container-desktop/blob/main/LICENSE",
+  changelog: "https://github.com/marcelbaklouti/container-desktop/blob/main/CHANGELOG.md",
+  version: "1.8.1",
+  size: "10.5 MB",
 };
 
-export const nav = {
-  links: [
-    { label: "Features", href: "#features" },
-    { label: "How it works", href: "#how-it-works" },
-    { label: "Compare", href: "#compare" },
-    { label: "FAQ", href: "#faq" },
-  ],
-};
-
-export type Screenshot = {
-  src?: string;
-  label: string;
-  width: number;
-  height: number;
-};
+export const nav = [
+  { label: "Compose", href: "#compose" },
+  { label: "Files", href: "#files" },
+  { label: "Migration", href: "#migration" },
+  { label: "Screens", href: "#screens" },
+  { label: "Compare", href: "#compare" },
+  { label: "Questions", href: "#questions" },
+];
 
 export const hero = {
-  badge: "Free & open source · Built for macOS 26 on Apple Silicon",
-  title: "Your containers, finally at home on the Mac.",
-  subtitle:
-    "Apple built a fast, lightweight container runtime into macOS. Container Desktop gives it the app it deserves: launch whole Compose stacks, open the files inside any container, and bring your containers over from Docker. Your data comes with you.",
-  terminal: {
-    command: "container run -d --name web -p 8080:80 nginx:latest",
-    punchline: "You could type that. Or you could just click Run.",
-  },
-  screenshot: {
-    src: "/screens/Container.png",
-    label: "Containers",
-    width: 2312,
-    height: 1304,
-  } as Screenshot,
+  title: "The Mac app for Apple’s container runtime",
+  lead: "Run Linux containers from a native window. Launch a Compose file as one stack, open the files inside any container, and bring your containers over from Docker with their data.",
+  facts: `Free and open source. Version ${site.version}, ${site.size}. Needs Apple Silicon and macOS 26.`,
 };
 
-export const proofPoints = [
-  "100% Swift and SwiftUI, zero Electron",
-  "No accounts, no tracking, no license fees",
-  "Signed and notarized for Gatekeeper",
-  "Apache 2.0, built in the open",
-];
-
-export type Highlight = { icon: IconName; title: string; body: string };
-
-export const highlights: Highlight[] = [
-  {
-    icon: "arrow-right",
-    title: "Leave Docker in an afternoon",
-    body: "Pick your containers and they move over with their images, settings, and the data in their volumes. Nothing is ever deleted from Docker.",
-  },
-  {
-    icon: "stack",
-    title: "Stacks that feel like one thing",
-    body: "Your compose project is one unit here. Start it, stop it, relaunch it, and watch every service's logs stream together in color.",
-  },
-  {
-    icon: "bolt",
-    title: "Native, and it shows",
-    body: "Real SwiftUI, Liquid Glass, and the keyboard shortcuts you expect. Dates, times, and sizes follow your Mac's own settings, down to the last detail.",
-  },
-  {
-    icon: "activity",
-    title: "Always one glance away",
-    body: "Live CPU and memory on every container, totals per project, and a menu bar that can stop a whole stack while your main window stays closed.",
-  },
-];
-
-export type FeatureSection = {
-  id: string;
-  eyebrow: string;
-  icon: IconName;
-  title: string;
-  body: string;
-  bullets: string[];
-  screenshot: Screenshot;
+export const compose = {
+  title: "Launch a Compose file as one stack",
+  body: "Volumes and networks come first, then the services in dependency order. In this file, Meilisearch waits until Postgres is healthy. Services reach each other by name, as they do in Docker.",
+  keys: "It also reads profiles, include, extends, override files, .env and env_file, restart, build, entrypoint, user, and working_dir.",
 };
 
-export const features: FeatureSection[] = [
-  {
-    id: "stacks",
-    eyebrow: "Stacks",
-    icon: "stack",
-    title: "Run your whole app as one unit.",
-    body: "You do not think in five containers. You think in one app. Every Compose project appears as a single thing with live status, resource use, and controls for the whole stack or any single service. The combined log view streams every service together, each line colored by where it came from, searchable, filterable, and ready to pop out into its own window.",
-    bullets: [
-      "Reads profiles, includes, overrides, health checks, and .env files",
-      "Services find each other by name, as they do in Docker",
-      "Relaunch any time from the remembered compose file",
-    ],
-    screenshot: { src: "/screens/Stacks.png", label: "Stacks", width: 2312, height: 1304 },
+export const kernels = {
+  title: "Every container gets its own Linux kernel",
+  shared: {
+    name: "Docker Desktop",
+    body: "All containers run inside one Linux virtual machine and share its kernel.",
   },
-  {
-    id: "migrate",
-    eyebrow: "Migration",
-    icon: "arrow-right",
-    title: "Switch from Docker without losing a thing.",
-    body: "The scary part of switching runtimes is your data. Pick the containers you want, and Container Desktop brings over the images, the configuration, and the contents of your named volumes. Each original stops before its data is copied, so a database arrives in one piece. If anything goes wrong, the original runs in Docker again.",
-    bullets: [
-      "Volume data moves too, even from volumes without a container",
-      "Compose groups and labels carry over",
-      "Nothing is ever deleted from Docker",
-    ],
-    screenshot: { src: "/screens/Migration.png", label: "Migrate from Docker", width: 2312, height: 1304 },
+  own: {
+    name: "Apple’s container runtime",
+    body: "Each container starts in a small virtual machine of its own, with its own kernel and its own IP address.",
   },
-  {
-    id: "files",
-    eyebrow: "Files",
-    icon: "folder",
-    title: "A Finder for the inside of your containers.",
-    body: "Open any running container and look around as you would on your Mac. Folders unfold in place, columns sort, and a dot marks everything that changed since the image was built. Edit a config file right there, press Space for Quick Look, or drag files in and out. Volumes open the same way.",
-    bullets: [
-      "Edit text files in place and save with Command S",
-      "See at a glance what changed since the image",
-      "Drag and drop between the container and your Mac",
-    ],
-    screenshot: { src: "/screens/Files.png", label: "Files", width: 1640, height: 1280 },
-  },
-  {
-    id: "images",
-    eyebrow: "Images",
-    icon: "layers",
-    title: "Docker Hub, the way an app store should feel.",
-    body: "Find an image, read what it does, pick a version, and run it. Ports, data folders, and the settings an image needs are suggested for you, so a database starts on the first try. Have a docker run command from a README? Paste it and it becomes a filled in form.",
-    bullets: [
-      "Search Docker Hub and choose the version",
-      "Build from a Dockerfile with live output",
-      "See what is in use before you clean up",
-    ],
-    screenshot: { src: "/screens/Download.png", label: "Docker Hub", width: 2312, height: 1304 },
-  },
-  {
-    id: "machines",
-    eyebrow: "Machines",
-    icon: "server",
-    title: "A full Linux system, one click away.",
-    body: "Sometimes you want a whole Linux to work in, one that is still there tomorrow. Machines are exactly that: persistent systems with the processors and memory you choose and your home folder at hand. They live next to your containers, which each run in a lightweight virtual machine of their own.",
-    bullets: [
-      "Create one with exactly the resources you want",
-      "Change processors and memory later",
-      "Open a shell right from the list",
-    ],
-    screenshot: { src: "/screens/Machines.png", label: "Machines", width: 2312, height: 1304 },
-  },
-  {
-    id: "system",
-    eyebrow: "System & updates",
-    icon: "shield",
-    title: "From zero to running in one sitting.",
-    body: "No runtime installed yet? Container Desktop downloads Apple's official release, verifies the signature, and installs it for you. After that it keeps both itself and the runtime current, shows where your disk space went, and gives it back when you ask.",
-    bullets: [
-      "Guided, verified install of the container CLI",
-      "Free up space, with a clear list of what goes",
-      "Local DNS domains for container hostnames",
-    ],
-    screenshot: { src: "/screens/System.png", label: "System", width: 2312, height: 1304 },
-  },
-];
-
-export const manifesto =
-  "No accounts. No tracking. No license fees. Just your containers, running the way Apple intended.";
-
-export type Step = {
-  number: string;
-  title: string;
-  body: string;
+  note: "Container Desktop drives Apple’s container command. What you start in the app shows up in the terminal, and the other way round.",
 };
 
-export const howItWorks = {
-  title: "Up and running in three steps",
-  subtitle: "From an empty Mac to a running stack.",
+export const files = {
+  title: "Open a container and edit its files",
+  body: "The Files tab shows every folder of a running container, and columns sort as in the Finder. Open a config file, change a line, and save it with ⌘S.",
+  more: "Drag files in and out, look at them with the space bar, and search by name. Volumes open the same way.",
+};
+
+export const restart = {
+  title: "Crashed containers start again",
+  body: "Apple’s runtime leaves a container stopped once its process ends. Container Desktop starts it again, by the restart policy you choose.",
   steps: [
-    {
-      number: "01",
-      title: "Install in a minute",
-      body: "Download the DMG, drag it to Applications, and open it. If Apple's container runtime is missing, the app installs the official signed release for you after one admin prompt.",
-    },
-    {
-      number: "02",
-      title: "Bring your containers",
-      body: "Coming from Docker? Choose Migrate and pick what moves: images, settings, and volume data come along. Starting fresh? Launch a compose file, or pick an image from Docker Hub and click Run.",
-    },
-    {
-      number: "03",
-      title: "Manage it like a Mac app",
-      body: "Stacks, live logs, stats, and a menu bar that keeps working with the window closed. Keyboard shortcuts everywhere, and errors that offer the fix instead of an apology.",
-    },
-  ] as Step[],
+    { title: "It ends", body: "The app reads why. Code 139 means it crashed, code 137 often means it ran out of memory." },
+    { title: "It restarts", body: "After 100 milliseconds, then after twice as long each time, up to a minute." },
+    { title: "It runs again", body: "If it has a health check, the app keeps checking that it answers." },
+  ],
+  note: "This works while the app is open. The menu bar is enough, no window is needed.",
 };
 
-export type CompareRow = {
-  label: string;
-  cli: boolean | null;
-  dockerDesktop: boolean | null;
-  containerDesktop: boolean;
+export const migration = {
+  title: "Move from Docker with your data",
+  steps: [
+    { title: "The image is copied", body: "Straight from Docker, so images you built yourself come along." },
+    { title: "The original stops", body: "From here on nothing writes to its volumes." },
+    { title: "The volume data is copied", body: "A volume that already exists on Apple’s runtime is never overwritten." },
+    { title: "The copy starts", body: "With the same ports, environment, mounts, and labels." },
+  ],
+  note: "If a step fails, the original starts in Docker again. Nothing in Docker is deleted.",
+};
+
+/** Something in a screenshot that can be clicked, in its pixels. */
+export type Hotspot = { to: string; x: number; y: number; width: number; height: number };
+
+export type Screen = {
+  id: string;
+  name: string;
+  keys?: string;
+  body: string;
+  /** The picture of the main window. */
+  window: string;
+  /** What lies above the window: a window of its own, or the menu bar. */
+  above?: { src: string; width: number; height: number; at: "center" | "menubar" };
+  hotspots: Hotspot[];
+};
+
+export const windowSize = { width: 2312, height: 1304 };
+
+const sidebar: Hotspot[] = [
+  ["containers", 168],
+  ["stacks", 217],
+  ["images", 269],
+  ["networks", 320],
+  ["volumes", 368],
+  ["machines", 416],
+  ["system", 683],
+].map(([to, middle]) => ({ to: String(to), x: 20, y: Number(middle) - 25, width: 376, height: 50 }));
+
+const inspectorTabs: Hotspot[] = [
+  { to: "containers", x: 1622, y: 360, width: 126, height: 46 },
+  { to: "stats", x: 1882, y: 360, width: 128, height: 46 },
+  { to: "files", x: 2014, y: 360, width: 130, height: 46 },
+];
+
+export const screens: Screen[] = [
+  { id: "containers", name: "Containers", keys: "⌘1", body: "Processor and memory for each container and each stack, with ports, connection strings, and health checks beside the list.", window: "/screens/Container.png", hotspots: [...sidebar, ...inspectorTabs] },
+  { id: "stats", name: "Stats", body: "Processor, memory, network, and disk as charts, while the container runs.", window: "/screens/Stats.png", hotspots: [...sidebar, ...inspectorTabs] },
+  { id: "files", name: "Files", body: "A container can open in its own window. Here is its Files tab, with an orange dot on everything that changed since the image was built.", window: "/screens/Container.png", above: { src: "/screens/Files.png", width: 1640, height: 1280, at: "center" }, hotspots: [] },
+  { id: "stacks", name: "Stacks", keys: "⌘2", body: "Stop, restart, or relaunch a Compose project as a whole, or one of its services.", window: "/screens/Stacks.png", hotspots: sidebar },
+  { id: "images", name: "Images", keys: "⌘3", body: "Build from a Dockerfile, tag, push, export, and see which images a container still uses.", window: "/screens/Images.png", hotspots: [...sidebar, { to: "hub", x: 1282, y: 16, width: 72, height: 72 }] },
+  { id: "hub", name: "Docker Hub", body: "Search, choose a version, and run it. Known images come with their ports and data folders filled in.", window: "/screens/Download.png", hotspots: [{ to: "images", x: 1752, y: 150, width: 130, height: 66 }] },
+  { id: "networks", name: "Networks", keys: "⌘4", body: "Every network with its members and address range.", window: "/screens/Networks.png", hotspots: sidebar },
+  { id: "volumes", name: "Volumes", keys: "⌘5", body: "The real size on disk and who uses it. Browse, copy, back up, and restore.", window: "/screens/Volumes.png", hotspots: sidebar },
+  { id: "machines", name: "Machines", keys: "⌘6", body: "Linux systems that keep their state, with the processors and memory you give them and a shell.", window: "/screens/Machines.png", hotspots: sidebar },
+  { id: "system", name: "System", body: "Installs and updates Apple’s runtime, shows where the disk space went, and lists what can be freed.", window: "/screens/System.png", hotspots: sidebar },
+  { id: "goto", name: "Go To", keys: "⌘K", body: "Type a few letters to open any container, stack, image, or volume.", window: "/screens/GoTo.png", hotspots: [{ to: "containers", x: 1610, y: 256, width: 130, height: 66 }] },
+  { id: "menubar", name: "Menu bar", body: "Stop or restart a container or a whole stack while the window is closed.", window: "/screens/Container.png", above: { src: "/screens/Menubar.png", width: 680, height: 844, at: "menubar" }, hotspots: [] },
+];
+
+export const logs = {
+  title: "One log for the whole stack",
+  body: "All services write into one view, each in its own color. This is a real start of the stack above. Click a container to leave it out, or search.",
 };
 
 export const compare = {
-  title: "Why not just use the terminal?",
-  subtitle:
-    "You still can, any time. Every action in Container Desktop maps to a container command, so the app and your terminal always agree. Here is what the app adds, honestly.",
-  columns: ["The container CLI", "Docker Desktop", "Container Desktop"],
-  rows: [
-    { label: "Built for Apple's container runtime", cli: true, dockerDesktop: false, containerDesktop: true },
-    { label: "Native Mac app, no Electron", cli: null, dockerDesktop: false, containerDesktop: true },
-    { label: "Compose stacks on Apple's runtime", cli: false, dockerDesktop: false, containerDesktop: true },
-    { label: "One click migration from Docker, data included", cli: false, dockerDesktop: false, containerDesktop: true },
-    { label: "Visual logs, stats, and inspectors", cli: false, dockerDesktop: true, containerDesktop: true },
-    { label: "Browse and edit files inside a container", cli: false, dockerDesktop: true, containerDesktop: true },
-    { label: "Every container in its own lightweight virtual machine", cli: true, dockerDesktop: false, containerDesktop: true },
-    { label: "Free for commercial use at any company size", cli: true, dockerDesktop: false, containerDesktop: true },
-    { label: "Restarts and health checks while the app is closed", cli: false, dockerDesktop: true, containerDesktop: false },
-    { label: "Docker API for tools that talk to the engine directly", cli: false, dockerDesktop: true, containerDesktop: false },
-  ] as CompareRow[],
-  footnote:
-    "Docker Desktop is excellent software for the Docker engine, and the last two rows are good reasons to keep it around. Container Desktop exists for people who want Apple's runtime with the same comfort.",
+  title: "How it compares with Docker Desktop",
+  columns: ["Container Desktop", "Docker Desktop", "container command"],
+  groups: [
+    {
+      name: "What you gain",
+      rows: [
+        ["Linux kernel", "One per container", "One shared by all", "One per container"],
+        ["Interface", "Native SwiftUI app", "Electron app", "Terminal"],
+        ["Containers from Docker", "Moved with their volumes", "Already there", "Set up again by hand"],
+        ["Price at work", "Free", "Paid above 250 employees or $10 million in revenue", "Free"],
+      ],
+    },
+    {
+      name: "What stays",
+      rows: [
+        ["Compose files", "Yes", "Yes", "No"],
+        ["Files inside a container", "Browse and edit", "Browse and edit", "Copy in and out"],
+        ["Restarts and health checks", "While the app is open", "While Docker Desktop is running", "No"],
+      ],
+    },
+    {
+      name: "What you give up",
+      rows: [
+        ["Engine", "Apple’s container runtime", "Docker Engine", "Apple’s container runtime"],
+        ["Docker API", "No", "Yes", "No"],
+      ],
+    },
+  ],
+  note: "Some tools talk to the Docker Engine directly, such as Testcontainers. They still need Docker, and both apps can stay installed on the same Mac.",
 };
-
-export type BentoCard = {
-  icon: IconName;
-  title: string;
-  body: string;
-  screenshot: Screenshot;
-};
-
-export const bento: BentoCard[] = [
-  {
-    icon: "activity",
-    title: "Live stats",
-    body: "Processor, memory, network, and disk as they happen, for one container or a whole project.",
-    screenshot: { src: "/screens/Stats.png", label: "Stats", width: 2312, height: 1304 },
-  },
-  {
-    icon: "search",
-    title: "Go To",
-    body: "Press Command K, type a few letters, and land on any container, stack, image, or volume.",
-    screenshot: { src: "/screens/GoTo.png", label: "Go To", width: 2312, height: 1304 },
-  },
-  {
-    icon: "drive",
-    title: "Volumes",
-    body: "See the real size of every volume and who uses it. Browse its files, copy it, or back it up to your Mac.",
-    screenshot: { src: "/screens/Volumes.png", label: "Volumes", width: 2312, height: 1304 },
-  },
-  {
-    icon: "network",
-    title: "Networks",
-    body: "Give related containers their own network so they find each other by name, with or without internet access.",
-    screenshot: { src: "/screens/Networks.png", label: "Networks", width: 2312, height: 1304 },
-  },
-];
-
-export type Capability = { icon: IconName; title: string; body: string };
-
-export const capabilities: Capability[] = [
-  { icon: "arrow-right", title: "Migrate from Docker", body: "Move containers over with their images, settings, and volume data." },
-  { icon: "box", title: "Containers", body: "Run, inspect, duplicate, save as an image; searchable logs, stats, shell, and files." },
-  { icon: "stack", title: "Stacks", body: "Manage Compose projects as one unit with combined logs and per service controls." },
-  { icon: "network", title: "Networks & volumes", body: "Isolate containers, store data that outlives them, and see what uses what." },
-  { icon: "server", title: "Machines & Kubernetes", body: "Keep a full Linux system at hand, or create a local cluster with container 1.8 or later." },
-  { icon: "hammer", title: "Build & share", body: "Build from a Dockerfile, sign in to registries once, and push private images." },
-  { icon: "globe", title: "DNS & hostnames", body: "Create local DNS domains and reach containers at name.domain." },
-  { icon: "menubar", title: "Menu bar & notifications", body: "Quick actions per stack and container; alerts when something exits." },
-  { icon: "bolt", title: "Shortcuts & Spotlight", body: "Start, stop, and restart containers from your own shortcuts or from Spotlight." },
-  { icon: "shield", title: "Updates", body: "The app updates itself in the background. One click to restart and apply." },
-];
 
 export type FAQItem = { question: string; answer: string };
 
 export const faq = {
-  title: "Questions, answered",
-  subtitle: "The things people ask before they hit Download.",
+  title: "Questions about Container Desktop",
+  ask: "Is yours missing?",
   items: [
     {
-      question: "What is Container Desktop?",
+      question: "Is Container Desktop free for companies?",
       answer:
-        "Container Desktop is a free, open source Mac app that gives Apple's container runtime a full graphical interface. You get containers, images, volumes, networks, Linux machines, Compose stacks with combined live logs, a file browser, and a migration from Docker that includes your data, all in a native SwiftUI app.",
-    },
-    {
-      question: "Is Container Desktop really free?",
-      answer:
-        "Yes. It is open source under the Apache 2.0 license, free for personal and commercial use at any company size, with no accounts, no subscriptions, and no feature gates. The code is public on GitHub.",
+        "Yes, at any size. It is open source under the Apache 2.0 license. There is no account, no subscription, and no tracking.",
     },
     {
       question: "Can I run my docker-compose.yml on Apple's container runtime?",
       answer:
-        "Yes. Open your compose file with Launch Stack and Container Desktop creates the volumes and network, builds services that declare build sections, and starts everything in dependency order. Variables, .env files, profiles, includes, override files, health checks, and restart policies are understood, and services reach each other by name. The whole stack then appears as one unit in the Stacks area.",
-    },
-    {
-      question: "How does the Docker migration work?",
-      answer:
-        "Pick the containers you want to move and Container Desktop does the rest: images transfer directly, named volumes are recreated and their data is copied over, and each container is rebuilt with its ports, environment, mounts, and labels. Each original stops before its data is copied, so nothing changes halfway through, and it runs in Docker again if anything goes wrong. Nothing is ever deleted from Docker, so you can switch back at any point.",
+        "Yes. Open the file with Launch Stack. Container Desktop creates the volumes and networks, builds services that have a build section, and starts everything in dependency order.",
     },
     {
       question: "How is this different from Docker Desktop or OrbStack?",
       answer:
-        "Docker Desktop and OrbStack run the Docker engine. Container Desktop is built for Apple's own container runtime, the one Apple ships for macOS. If you want to use Apple's runtime with the comfort of a real app, this is the tool. It is also fully native SwiftUI rather than a web view, and free regardless of company size.",
+        "Docker Desktop and OrbStack run the Docker Engine. Container Desktop is an app for the container runtime that Apple publishes for macOS.",
     },
     {
       question: "What can it not do yet?",
       answer:
-        "Apple's runtime has no background service that restarts containers or checks their health, so Container Desktop does both itself, and only while it is open. A window is not needed, the menu bar is enough. There is also no Docker API, so tools that talk to the Docker engine directly, such as Testcontainers, still need Docker.",
+        "Apple's runtime has no service that restarts containers or checks their health, so the app does both, and only while it is open. The menu bar is enough, no window is needed. There is no Docker API.",
     },
     {
       question: "What do I need to run it?",
       answer:
-        "A Mac with Apple Silicon running macOS 26 Tahoe or later. You do not need to install anything else first: if Apple's container CLI is missing, the app offers to install the official signed release for you.",
+        "A Mac with Apple Silicon and macOS 26 Tahoe or later. If Apple's container command is missing, the app downloads the official release, checks its signature, and installs it after you enter an administrator password.",
+    },
+    {
+      question: "What happens to my containers in Docker when I migrate?",
+      answer:
+        "They stay in Docker, stopped. If anything goes wrong during the move, they start there again, so you can go back at any time.",
     },
     {
       question: "Is Container Desktop made by Apple?",
       answer:
-        "No. Container Desktop is an independent open source project and is not affiliated with, endorsed by, or sponsored by Apple. It builds on the container runtime that Apple publishes as open source.",
+        "No. It is an independent open source project and is not affiliated with, endorsed by, or sponsored by Apple.",
     },
     {
-      question: "Is it safe to install?",
+      question: "How do I know the download is safe?",
       answer:
-        "The app is signed with a registered Apple Developer ID and notarized by Apple, so Gatekeeper verifies every download. Updates are checked against the same signature before they install, the runtime installer only accepts packages signed by Apple, and the entire source code is public if you want to see for yourself.",
+        "It is signed with a registered Apple Developer ID and notarized by Apple. The release notes list its SHA-256 checksum, updates must carry the same signature, and the source code is public.",
     },
   ] as FAQItem[],
 };
 
 export const download = {
-  title: "Give your containers a better home.",
-  subtitle:
-    "One small download, no account, and your first stack can be running in minutes. If it is not for you, your containers never even notice.",
-  note: "The DMG is hosted on GitHub Releases with its SHA-256 checksum in the notes.",
+  title: `Download Container Desktop ${site.version}`,
+  facts: [
+    ["File", `Container-Desktop-${site.version}.dmg, ${site.size}`],
+    ["Mac", "Apple Silicon with macOS 26 Tahoe or later"],
+    ["Runtime", "container 1.0.0 or later. The app installs Apple’s signed release if it is missing"],
+    ["Signature", "Developer ID, notarized by Apple"],
+    ["License", "Apache 2.0, free at work"],
+  ],
 };
 
-export const legal = {
-  short: "Not affiliated with Apple Inc.",
-  long: "Container Desktop is an independent, open-source project and is not affiliated with, endorsed by, or sponsored by Apple Inc. Apple, macOS, and Apple Silicon are trademarks of Apple Inc. Container Desktop is native in look and feel but does not use Apple's logo or trade dress.",
-};
+export const legal =
+  "Container Desktop is an independent open source project and is not affiliated with, endorsed by, or sponsored by Apple Inc. Apple, macOS, and Apple Silicon are trademarks of Apple Inc. Docker and other product names and logos are trademarks of their owners.";

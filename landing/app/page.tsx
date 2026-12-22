@@ -1,39 +1,33 @@
-import { Hero } from "@/components/sections/Hero";
-import { RequirementStrip } from "@/components/sections/RequirementStrip";
-import { Highlights } from "@/components/sections/Highlights";
-import { HowItWorks } from "@/components/sections/HowItWorks";
-import { FeatureRow } from "@/components/sections/FeatureRow";
-import { FeatureStack } from "@/components/sections/FeatureStack";
-import { Manifesto } from "@/components/sections/Manifesto";
-import { BentoGrid } from "@/components/sections/BentoGrid";
 import { Compare } from "@/components/sections/Compare";
-import { WhatYouCanDo } from "@/components/sections/WhatYouCanDo";
-import { FAQ } from "@/components/sections/FAQ";
+import { Compose } from "@/components/sections/Compose";
 import { Download } from "@/components/sections/Download";
+import { Files } from "@/components/sections/Files";
+import { Hero } from "@/components/sections/Hero";
+import { Kernels } from "@/components/sections/Kernels";
+import { Logs } from "@/components/sections/Logs";
+import { Migration } from "@/components/sections/Migration";
+import { Questions } from "@/components/sections/Questions";
+import { Restart } from "@/components/sections/Restart";
+import { Screens } from "@/components/sections/Screens";
 import { StructuredData } from "@/components/StructuredData";
-import { Marquee } from "@/components/Marquee";
-import { features } from "@/lib/content";
+import { YardStage } from "@/components/yard/YardStage";
 
 export default function Home() {
-  const splitFeatures = features.slice(0, 2);
-  const stackedFeatures = features.slice(2);
   return (
     <>
       <StructuredData />
-      <Hero />
-      <RequirementStrip />
-      <Marquee />
-      <Highlights />
-      <HowItWorks />
-      {splitFeatures.map((feature, i) => (
-        <FeatureRow key={feature.id} feature={feature} index={i} />
-      ))}
-      <Manifesto />
-      <FeatureStack features={stackedFeatures} />
-      <BentoGrid />
+      <YardStage>
+        <Hero />
+        <Compose />
+        <Kernels />
+        <Files />
+        <Restart />
+        <Migration />
+      </YardStage>
+      <Screens />
+      <Logs />
       <Compare />
-      <WhatYouCanDo />
-      <FAQ />
+      <Questions />
       <Download />
     </>
   );
