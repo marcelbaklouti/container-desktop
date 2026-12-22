@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { Fragment, useState } from "react";
 import { compare } from "@/lib/content";
+import logo from "@/public/logo.png";
 
-/** Our column is a painted container wall. A phone compares with one other at a time. */
+/** A phone compares with one other at a time. */
 export function Compare() {
   const [other, setOther] = useState(1);
   const onPhone = (index: number) => (index === 0 || index === other ? "" : "max-md:hidden");
@@ -22,7 +24,7 @@ export function Compare() {
         </div>
 
         <div className="relative mt-6 md:mt-12">
-          <div aria-hidden className="painted-column absolute -bottom-3 left-0 top-0 w-1/2 rounded-[6px] md:-top-4 md:left-[23%] md:w-[27%]" />
+          <div aria-hidden className="absolute -bottom-4 -top-5 left-[23%] w-[27%] rounded-[10px] bg-ground max-md:hidden dark:bg-raised" />
           <table className="relative w-full table-fixed text-left text-[0.9375rem] max-md:block md:text-base">
             <colgroup className="max-md:hidden">
               <col className="w-[23%]" />
@@ -31,10 +33,11 @@ export function Compare() {
               <col className="w-[23%]" />
             </colgroup>
             <thead className="max-md:block">
-              <tr className="align-bottom max-md:grid max-md:grid-cols-2">
+              <tr className="align-bottom max-md:grid max-md:grid-cols-2 max-md:items-end">
                 <td className="max-md:hidden" />
                 {compare.columns.map((column, index) => (
-                  <th key={column} scope="col" className={`px-3 pb-4 pt-3 font-semibold md:px-5 md:pb-6 md:pt-2 md:text-lg ${index === 0 ? "on-paint text-white" : ""} ${onPhone(index)}`}>
+                  <th key={column} scope="col" className={`pb-3 pr-3 pt-2 font-semibold md:px-5 md:pb-6 md:pt-2 md:text-lg ${index === 0 ? "" : "text-soft"} ${onPhone(index)}`}>
+                    {index === 0 && <Image src={logo} alt="" width={40} height={40} className="mb-2.5 size-9 md:size-10" />}
                     {column}
                   </th>
                 ))}
@@ -44,14 +47,14 @@ export function Compare() {
               {compare.groups.map((group) => (
                 <Fragment key={group.name}>
                   <tr className="max-md:block">
-                    <th scope="rowgroup" colSpan={4} className="pb-2 pt-6 max-md:block text-xl font-semibold tracking-[-0.02em] max-md:relative max-md:bg-paper max-md:pt-8 md:pt-9">
+                    <th scope="rowgroup" colSpan={4} className="pb-2 pt-6 max-md:block text-xl font-semibold tracking-[-0.02em] max-md:pt-8 md:pt-9">
                       {group.name}
                     </th>
                   </tr>
                   {group.rows.map(([name, ...values]) => (
                     <Fragment key={name}>
                       <tr className="block md:hidden">
-                        <th scope="colgroup" colSpan={4} className="block bg-paper pb-1 pt-3 text-sm font-normal text-soft">
+                        <th scope="colgroup" colSpan={4} className="block pb-0.5 pt-3 text-[0.8125rem] font-normal text-soft">
                           {name}
                         </th>
                       </tr>
@@ -60,7 +63,7 @@ export function Compare() {
                           {name}
                         </th>
                         {values.map((value, index) => (
-                          <td key={compare.columns[index]} className={`px-3 py-3 md:px-5 md:py-3.5 ${index === 0 ? "on-paint font-semibold text-white" : ""} ${onPhone(index)}`}>
+                          <td key={compare.columns[index]} className={`pb-3 pr-3 md:px-5 md:py-3.5 ${index === 0 ? "font-semibold" : "text-soft"} ${onPhone(index)}`}>
                             {value}
                           </td>
                         ))}
