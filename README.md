@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="landing/public/logo.png" width="116" alt="Container Desktop icon" />
+<img src="landing/public/logo.png" width="148" alt="Container Desktop icon: a white container standing on a clear glass one" />
 
 # Container Desktop
 
-**The Apple container GUI for your Mac.**
+**The Mac app for Apple's container runtime.**
 
 A native macOS app for [Apple's `container` runtime](https://github.com/apple/container): run, inspect, and manage containers, images, volumes, networks, and machines, launch whole Compose stacks, browse and edit the files inside a container, and bring your containers over from Docker with their data.
 
@@ -16,12 +16,36 @@ A native macOS app for [Apple's `container` runtime](https://github.com/apple/co
 </div>
 
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="landing/public/yard/hero-dark.webp" />
+    <img src="landing/public/yard/hero.webp" width="620" alt="Six painted shipping containers stacked in three layers, each with the logo, image name, and port of one service" />
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://container-desktop.vercel.app"><b>See it move on the website</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/marcelbaklouti/container-desktop/releases/latest"><b>Download for macOS</b></a>
+</p>
+
+<p align="center">
   <img src="landing/public/screens/Container.png" width="900" alt="Container Desktop, the Containers view with live stats and the inspector" />
 </p>
 
 ## Why Container Desktop
 
 Apple's `container` runtime is fast and native, but it ships as a command-line tool. Container Desktop is the graphical surface it doesn't have: a real SwiftUI app (no Electron) that drives the same `container` CLI you already use, so everything you do in the app matches the terminal exactly. No accounts, no tracking, no license fees.
+
+## Every container gets its own Linux kernel
+
+Docker Desktop runs all containers inside one Linux virtual machine, so they share its kernel. Apple's runtime starts a small virtual machine for each container, with its own kernel and its own IP address. Container Desktop runs on top of that.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="landing/public/yard/kernels-dark.webp" />
+    <img src="landing/public/yard/kernels.webp" width="620" alt="Six containers, each inside its own glass box on its own base labeled Its own Linux kernel" />
+  </picture>
+</p>
 
 ## Stacks, first class
 
@@ -41,6 +65,13 @@ Compose projects are not just labels here. Stacks are their own area in the side
 Pick the containers or whole stacks you want, and Container Desktop recreates them on Apple's runtime with their images, settings, and the data in their volumes. Each original stops before its data is copied, so a database arrives in one piece. If anything goes wrong, the original runs in Docker again. Nothing in Docker is ever deleted.
 
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="landing/public/yard/migration-dark.webp" />
+    <img src="landing/public/yard/migration.webp" width="620" alt="Three stopped containers in Docker on the left, and their running copies on Apple’s runtime on the right" />
+  </picture>
+</p>
+
+<p align="center">
   <img src="landing/public/screens/Migration.png" width="900" alt="The migration sheet listing Docker containers ready to move" />
 </p>
 
@@ -49,7 +80,25 @@ Pick the containers or whole stacks you want, and Container Desktop recreates th
 Open any running container and look around as you would on your Mac. Folders unfold in place, columns sort, and a dot marks what changed since the image was built. Edit a config file and save it, press Space for Quick Look, or drag files in and out. Volumes open the same way.
 
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="landing/public/yard/files-dark.webp" />
+    <img src="landing/public/yard/files.webp" width="620" alt="An orange container with its long wall open. A config file has come out of a folder inside and shows a new line" />
+  </picture>
+</p>
+
+<p align="center">
   <img src="landing/public/screens/Files.png" width="760" alt="The Files tab of a container window with changed files marked" />
+</p>
+
+## Crashed containers start again
+
+Apple's runtime leaves a container stopped once its process ends. Container Desktop starts it again by the restart policy you choose: after 100 milliseconds, then after twice as long each time, up to a minute. This works while the app is open; the menu bar is enough.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="landing/public/yard/restart-dark.webp" />
+    <img src="landing/public/yard/restart.webp" width="560" alt="Three running containers with green lamps. The one in front has just come back after a crash" />
+  </picture>
 </p>
 
 ## Everything you can do

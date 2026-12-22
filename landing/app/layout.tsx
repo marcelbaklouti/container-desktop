@@ -1,9 +1,19 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { ScrollProgress } from "@/components/ScrollProgress";
 import { site } from "@/lib/content";
+
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e8eae6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1316" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -49,11 +59,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className="min-h-dvh">
-        <ScrollProgress />
+    <html lang="en" className={`${archivo.variable} ${jetbrains.variable}`}>
+      <body>
+        <a href="#top" className="fixed left-4 top-3 z-30 -translate-y-20 bg-action px-4 py-2 text-on-action focus:translate-y-0">
+          Skip to content
+        </a>
         <Nav />
-        <main>{children}</main>
+        <main id="top">{children}</main>
         <Footer />
       </body>
     </html>

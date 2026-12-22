@@ -1,43 +1,57 @@
 import Image from "next/image";
-import { site, legal } from "@/lib/content";
+import { ParkedStack } from "@/components/ParkedStack";
+import { legal, nav, site } from "@/lib/content";
+import logo from "@/public/logo.png";
+
+const project = [
+  { label: "Source on GitHub", href: site.repo },
+  { label: "All downloads", href: site.releases },
+  { label: "Changelog", href: site.changelog },
+  { label: "Report a problem", href: site.issues },
+  { label: "Example stack", href: site.composeFile },
+  { label: "License", href: site.license },
+];
+
+function Links({ title, links }: { title: string; links: { label: string; href: string }[] }) {
+  return (
+    <div>
+      <h3 className="text-night-soft">{title}</h3>
+      <ul className="mt-1 lg:mt-2">
+        {links.map((link) => (
+          <li key={link.href}>
+            <a href={link.href} className="underlined inline-flex min-h-11 items-center text-white decoration-transparent lg:min-h-9">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function Footer() {
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto max-w-6xl px-5 py-14">
-        <div className="flex flex-col gap-10 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-sm">
-            <div className="flex items-center gap-2.5 font-semibold tracking-tight">
-              <Image src="/logo.png" alt="" width={28} height={28} />
+    <footer className="relative overflow-clip bg-[#0b0e10] pt-16 text-[0.9375rem] text-night-soft lg:pt-24">
+      <div className="wrap">
+        <ParkedStack />
+      </div>
+      <div className="border-t-[3px] border-[#2a3138] bg-night pb-10 pt-12 lg:pt-16">
+        <div className="wrap grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-16">
+          <div className="max-w-[26rem]">
+            <p className="flex items-center gap-3 text-xl font-semibold tracking-[-0.02em] text-white">
+              <Image src={logo} alt="" width={44} height={44} />
               {site.name}
-            </div>
-            <p className="mt-3 text-sm text-fg-muted">{site.tagline}.</p>
+            </p>
+            <p className="mt-4">{site.tagline}. Free and open source, by Marcel Baklouti.</p>
           </div>
-
-          <div className="flex gap-12 text-sm">
-            <div className="flex flex-col gap-2.5">
-              <p className="text-fg-faint">Project</p>
-              <a href={site.repo} target="_blank" rel="noreferrer" className="text-fg-muted transition-colors hover:text-fg">
-                GitHub
-              </a>
-              <a href={site.releases} target="_blank" rel="noreferrer" className="text-fg-muted transition-colors hover:text-fg">
-                Download
-              </a>
-            </div>
-            <div className="flex flex-col gap-2.5">
-              <p className="text-fg-faint">Requirements</p>
-              <p className="text-fg-muted">Apple Silicon</p>
-              <p className="text-fg-muted">macOS 26 Tahoe+</p>
-              <p className="text-fg-muted">Version {site.version}</p>
-            </div>
+          <div className="grid grid-cols-2 gap-6 lg:contents">
+            <Links title="On this page" links={nav} />
+            <Links title="Project" links={project} />
           </div>
         </div>
-
-        <div className="mt-12 border-t border-border pt-6 text-xs leading-relaxed text-fg-faint">
-          <p>{legal.long}</p>
-          <p className="mt-3">
-            © {new Date().getFullYear()} Marcel Baklouti · Apache License 2.0
-          </p>
+        <div className="wrap mt-10 border-t border-night-line pt-6 text-sm lg:mt-14">
+          <p className="max-w-[96ch]">{legal}</p>
+          <p className="mt-3">© 2026 Marcel Baklouti</p>
         </div>
       </div>
     </footer>
