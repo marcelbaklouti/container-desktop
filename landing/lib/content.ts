@@ -11,7 +11,7 @@ export const site = {
   license: "https://github.com/marcelbaklouti/container-desktop/blob/main/LICENSE",
   changelog: "https://github.com/marcelbaklouti/container-desktop/blob/main/CHANGELOG.md",
   version: "1.8.1",
-  size: "10.5 MB",
+  size: "10.7 MB",
 };
 
 export const nav = [
