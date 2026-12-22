@@ -16,91 +16,107 @@ enum Appearance: String, CaseIterable, Identifiable {
         }
     }
 
-    var colorScheme: ColorScheme? {
+    /// Sets it for the whole app: every window, sheet, and the menu bar.
+    func apply() {
         switch self {
-        case .system: nil
-        case .light: .light
-        case .dark: .dark
+        case .system: NSApp.appearance = nil
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
         }
     }
+}
+
+enum SettingsTab: String {
+    case general
+    case defaults
+    case notifications
+    case updates
 }
 
 struct SettingsView: View {
     @AppStorage("appearance") private var appearance = Appearance.system
     @AppStorage("defaultCPUs") private var defaultCPUs = ""
     @AppStorage("defaultMemory") private var defaultMemory = ""
+    @AppStorage("defaultsToMacTimeZone") private var defaultsToMacTimeZone = false
+    @AppStorage("startSystemOnOpen") private var startSystemOnOpen = true
     @AppStorage("notifyExits") private var notifyExits = true
     @AppStorage("notifyDaemon") private var notifyDaemon = true
     @AppStorage("notifyUpdates") private var notifyUpdates = true
     @AppStorage("autoDownloadUpdates") private var autoDownloadUpdates = true
     @AppStorage("pollInterval") private var pollIntervalRaw = PollInterval.standard.rawValue
+    @AppStorage("settingsTab") private var tab = SettingsTab.general
     @State private var openAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginItemError: String?
     @Environment(AppUpdater.self) private var updater
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             Form {
-                Section("Appearance") {
-                    Picker("Appearance", selection: $appearance) {
-                        ForEach(Appearance.allCases) { appearance in
-                            Text(appearance.label).tag(appearance)
-                        }
+                Picker("Appearance", selection: $appearance) {
+                    ForEach(Appearance.allCases) { appearance in
+                        Text(appearance.label).tag(appearance)
                     }
                 }
-                Section("Refresh") {
-                    Picker("Refresh rate", selection: $pollIntervalRaw) {
-                        Text("Fast").tag(PollInterval.fast.rawValue)
-                        Text("Default").tag(PollInterval.standard.rawValue)
-                        Text("Relaxed").tag(PollInterval.relaxed.rawValue)
+                .onChange(of: appearance) { _, value in value.apply() }
+                Section {
+                    Toggle(isOn: $openAtLogin) {
+                        Text("Open at login")
+                        Text(loginItemError ?? String(localized: "Keeps your containers a click away in the menu bar."))
+                            .foregroundStyle(loginItemError == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
                     }
-                    Text("How often Container Desktop refreshes from the container system. Faster refresh shows changes sooner and uses slightly more energy.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                    .onChange(of: openAtLogin) { _, enabled in
+                        updateLoginItem(enabled: enabled)
+                    }
+                    Toggle(isOn: $startSystemOnOpen) {
+                        Text("Start the container system when the app opens")
+                        Text("Containers that restart automatically start with it. Automatic restarts and health checks need Container Desktop to be open; the menu bar is enough.")
+                    }
                 }
-                Section("Login") {
-                    Toggle("Open at Login", isOn: $openAtLogin)
-                        .onChange(of: openAtLogin) { _, enabled in
-                            updateLoginItem(enabled: enabled)
-                        }
-                    if let loginItemError {
-                        Label(loginItemError, systemImage: "exclamationmark.triangle")
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                    }
-                    Text("Opens Container Desktop automatically when you log in, so the menu bar controls are always available.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                Picker(selection: $pollIntervalRaw) {
+                    Text("Fast").tag(PollInterval.fast.rawValue)
+                    Text("Normal").tag(PollInterval.standard.rawValue)
+                    Text("Relaxed").tag(PollInterval.relaxed.rawValue)
+                } label: {
+                    Text("Refresh rate")
+                    Text("Fast shows changes sooner and uses slightly more energy.")
                 }
             }
             .formStyle(.grouped)
             .tabItem { Label("General", systemImage: "gearshape") }
+            .tag(SettingsTab.general)
 
             Form {
-                Section("Default container resources") {
-                    TextField("CPUs", text: $defaultCPUs, prompt: Text("e.g. 2"))
-                    TextField("Memory", text: $defaultMemory, prompt: Text("e.g. 1G"))
+                Section {
+                    CPUPicker(selection: $defaultCPUs)
+                    MemoryPicker(selection: $defaultMemory)
+                    Toggle("Use this Mac’s time zone", isOn: $defaultsToMacTimeZone)
+                } header: {
+                    Text("New Containers")
+                } footer: {
+                    Text("Used for containers and stacks you start here. Automatic follows Defaults in System, which also apply to the command line. Without this Mac’s time zone, containers and their logs use UTC.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
             }
             .formStyle(.grouped)
             .tabItem { Label("Defaults", systemImage: "slider.horizontal.3") }
+            .tag(SettingsTab.defaults)
 
             Form {
-                Section("Notifications") {
-                    Toggle("Container exits unexpectedly", isOn: $notifyExits)
-                    Toggle("Daemon stops", isOn: $notifyDaemon)
-                    Toggle("App update is available", isOn: $notifyUpdates)
+                Section("Notify Me When") {
+                    Toggle("A container stops unexpectedly", isOn: $notifyExits)
+                    Toggle("The container system stops", isOn: $notifyDaemon)
+                    Toggle("An update is available", isOn: $notifyUpdates)
                 }
             }
             .formStyle(.grouped)
             .tabItem { Label("Notifications", systemImage: "bell") }
+            .tag(SettingsTab.notifications)
 
             Form {
-                Section("Updates") {
+                Section {
                     LabeledContent("Current Version", value: updater.currentVersion)
-                    if let latest = updater.latestVersion {
-                        LabeledContent("Latest Version", value: latest)
-                    }
+                    LabeledContent("Latest Version", value: updater.latestVersion ?? "–")
                     Toggle("Download updates automatically", isOn: $autoDownloadUpdates)
                     updateRow
                 }
@@ -108,8 +124,9 @@ struct SettingsView: View {
             .formStyle(.grouped)
             .task { await updater.checkForUpdates() }
             .tabItem { Label("Updates", systemImage: "arrow.down.circle") }
+            .tag(SettingsTab.updates)
         }
-        .frame(minWidth: 480, minHeight: 360)
+        .frame(width: 560, height: 420)
     }
 
     private func updateLoginItem(enabled: Bool) {
@@ -160,9 +177,16 @@ struct SettingsView: View {
                 Text("Installing update…").foregroundStyle(.secondary)
             }
         case .failed(let message):
-            Label(message, systemImage: "exclamationmark.triangle")
-                .font(.callout)
-                .foregroundStyle(.red)
+            LabeledContent {
+                Button("Try Again") {
+                    Task {
+                        await updater.checkForUpdates()
+                        if updater.isUpdateAvailable { await updater.stageUpdate() }
+                    }
+                }
+            } label: {
+                Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+            }
         case .idle:
             if updater.isUpdateAvailable {
                 Button {

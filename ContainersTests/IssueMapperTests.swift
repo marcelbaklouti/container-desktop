@@ -4,6 +4,15 @@ import Foundation
 
 struct IssueMapperTests {
 
+    @Test("A nested error says only what is wrong", arguments: [
+        ("failed to start process a in container a (cause: \"internalError: \"startProcess: failed to start process: internalError: \"vmexec error: internalError: \"failed to find target executable /nope\"\"\"\")\"\")", "failed to find target executable /nope"),
+        ("some obscure failure", "some obscure failure"),
+        ("bad name: \"x\"", "bad name: \"x\""),
+    ])
+    func innermostCause(message: String, expected: String) {
+        #expect(commandFailed(message).localizedMessage == expected)
+    }
+
     private func commandFailed(_ message: String, arguments: [String] = ["delete", "x"]) -> RuntimeError {
         .commandFailed(arguments: arguments, exitCode: 1, message: message)
     }

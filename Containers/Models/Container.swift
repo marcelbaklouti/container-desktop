@@ -32,6 +32,10 @@ nonisolated struct ContainerConfiguration: Codable, Sendable, Hashable {
     let runtimeHandler: String
     let readOnly: Bool
     let rosetta: Bool
+    var capAdd: [String]? = nil
+    var capDrop: [String]? = nil
+    var useInit: Bool? = nil
+    var ssh: Bool? = nil
 }
 
 nonisolated struct ContainerImageReference: Codable, Sendable, Hashable {
@@ -48,8 +52,22 @@ nonisolated struct ContainerProcess: Codable, Sendable, Hashable {
     let user: ContainerProcessUser
 }
 
+/// The runtime records either a resolved uid/gid or, for named users and images that declare
+/// their own user, the unresolved text — exactly one of the two is present.
 nonisolated struct ContainerProcessUser: Codable, Sendable, Hashable {
-    let id: ContainerProcessUserID
+    var id: ContainerProcessUserID? = nil
+    var raw: ContainerProcessRawUser? = nil
+
+    /// The value for `--user`, or nil when the container runs as root by default.
+    var runArgument: String? {
+        if let name = raw?.userString { return name.isEmpty ? nil : name }
+        guard let id, id.uid != 0 || id.gid != 0 else { return nil }
+        return "\(id.uid):\(id.gid)"
+    }
+}
+
+nonisolated struct ContainerProcessRawUser: Codable, Sendable, Hashable {
+    let userString: String
 }
 
 nonisolated struct ContainerProcessUserID: Codable, Sendable, Hashable {
@@ -90,7 +108,7 @@ nonisolated struct ContainerMount: Codable, Sendable, Hashable {
 
 nonisolated struct MountType: Codable, Sendable, Hashable {
     let volume: MountVolume?
-    let bind: MountEmpty?
+    let virtiofs: MountEmpty?
     let tmpfs: MountEmpty?
 }
 
@@ -103,6 +121,8 @@ nonisolated struct MountEmpty: Codable, Sendable, Hashable {}
 
 nonisolated struct ContainerDNS: Codable, Sendable, Hashable {
     let domain: String?
+    var nameservers: [String]? = nil
+    var searchDomains: [String]? = nil
 }
 
 nonisolated struct ContainerStatus: Codable, Sendable, Hashable {

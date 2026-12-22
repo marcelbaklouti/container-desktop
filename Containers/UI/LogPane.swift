@@ -37,15 +37,27 @@ final class LogBuffer {
     }
 
     func append(_ text: String, prefix: String? = nil) {
-        pending.append(LogEntry(id: nextID, prefix: prefix, text: text))
+        pending.append(LogEntry(id: nextID, prefix: prefix, text: Self.withoutTerminalCodes(text)))
         nextID += 1
         scheduleFlush()
+    }
+
+    /// Programs color their output for terminals, which would show up here as “[32m”.
+    static func withoutTerminalCodes(_ text: String) -> String {
+        guard text.contains("\u{1B}") else { return text }
+        return text.replacing(/\x1B(?:\[[0-?]*[ -\/]*[@-~]|\][^\x07\x1B]*(?:\x07|\x1B\\)|[@-Z\\-_])/, with: "")
     }
 
     func flushNow() {
         flushTask?.cancel()
         flushTask = nil
         flush()
+    }
+
+    /// Drops what one service wrote, before its log is read again from the start.
+    func removeAll(prefix: String) {
+        pending.removeAll { $0.prefix == prefix }
+        entries.removeAll { $0.prefix == prefix }
     }
 
     func clear() {
@@ -98,7 +110,7 @@ final class LogSearchModel {
     var summary: String {
         guard !query.isEmpty else { return "" }
         guard !orderedMatches.isEmpty else { return String(localized: "No Matches") }
-        return "\(currentIndex + 1) of \(orderedMatches.count)"
+        return String(localized: "\(currentIndex + 1) of \(orderedMatches.count)")
     }
 
     func update(entries: [LogEntry]) {
@@ -155,69 +167,145 @@ final class LogSearchModel {
     }
 }
 
-struct LogPane: View {
+/// Turns the lines shown into the lines wanted. Logs mostly grow at the end and lose lines at the start.
+nonisolated struct LogUpdate: Equatable {
+    let dropped: Int
+    /// Where the new lines start, or nothing if the text has to be written anew.
+    let appendedFrom: Int?
+
+    init(shown: [Int], wanted: [LogEntry]) {
+        let first = wanted.first?.id ?? .max
+        let dropped = shown.prefix { $0 < first }.count
+        let kept = shown.dropFirst(dropped)
+        let continues = !kept.isEmpty && kept.count <= wanted.count && zip(kept, wanted).allSatisfy { $0 == $1.id }
+        self.dropped = continues ? dropped : shown.count
+        appendedFrom = continues ? kept.count : nil
+    }
+}
+
+/// Log lines as one text, so that any part of it can be selected and copied.
+struct LogPane: NSViewRepresentable {
     let entries: [LogEntry]
     var colorForPrefix: (String) -> Color = { _ in .secondary }
     let search: LogSearchModel
     @Binding var follow: Bool
+    /// In line with what stands above it.
+    var inset: CGFloat = 16
 
-    var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 1) {
-                    ForEach(entries) { entry in
-                        LogRow(
-                            entry: entry,
-                            prefixColor: entry.prefix.map(colorForPrefix),
-                            query: search.matchSet.contains(entry.id) ? search.query : nil,
-                            isCurrentMatch: search.current == entry.id
-                        )
-                        .id(entry.id)
-                    }
+    func makeCoordinator() -> Coordinator { Coordinator(follow: $follow) }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let text = NSTextView(usingTextLayoutManager: false)
+        text.isEditable = false
+        text.isRichText = false
+        text.drawsBackground = false
+        text.textContainerInset = NSSize(width: inset - 5, height: 12)
+        text.isVerticallyResizable = true
+        text.autoresizingMask = .width
+        text.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
+        text.textContainer?.widthTracksTextView = true
+        text.setAccessibilityLabel(String(localized: "Logs"))
+        let scroll = NSScrollView()
+        scroll.documentView = text
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.drawsBackground = false
+        context.coordinator.text = text
+        NotificationCenter.default.addObserver(
+            context.coordinator, selector: #selector(Coordinator.scrolled), name: NSScrollView.didLiveScrollNotification, object: scroll
+        )
+        return scroll
+    }
+
+    func updateNSView(_ nsView: NSScrollView, context: Context) {
+        context.coordinator.follow = $follow
+        context.coordinator.show(entries, colorForPrefix: colorForPrefix)
+        context.coordinator.highlight(search.query, in: search.matchSet, current: search.current)
+        context.coordinator.scrollToEnd(isFollowing: follow && search.current == nil)
+    }
+
+    final class Coordinator: NSObject {
+        var follow: Binding<Bool>
+        weak var text: NSTextView?
+        private var shown: [Int] = []
+        /// How long each line is, with its line break.
+        private var lengths: [Int] = []
+        private var highlighted: (query: String, matches: Set<Int>, current: Int?) = ("", [], nil)
+        private var wasFollowing = false
+        private var lastEnd: Int?
+
+        private static let paragraph: NSParagraphStyle = {
+            let style = NSMutableParagraphStyle()
+            style.lineSpacing = 2
+            return style
+        }()
+
+        init(follow: Binding<Bool>) { self.follow = follow }
+
+        func show(_ entries: [LogEntry], colorForPrefix: (String) -> Color) {
+            guard let storage = text?.textStorage else { return }
+            let update = LogUpdate(shown: shown, wanted: entries)
+            guard update.dropped > 0 || (update.appendedFrom ?? 0) < entries.count else { return }
+            let added = entries[(update.appendedFrom ?? 0)...]
+            let addition = NSMutableAttributedString()
+            storage.beginEditing()
+            storage.deleteCharacters(in: NSRange(location: 0, length: lengths.prefix(update.dropped).reduce(0, +)))
+            lengths.removeFirst(update.dropped)
+            for entry in added {
+                let start = addition.length
+                if let prefix = entry.prefix {
+                    addition.append(NSAttributedString(string: "\(prefix) | ", attributes: [
+                        .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .semibold), .foregroundColor: NSColor(colorForPrefix(prefix)),
+                        .paragraphStyle: Self.paragraph,
+                    ]))
                 }
-                .padding(8)
+                addition.append(NSAttributedString(string: entry.text + "\n", attributes: [
+                    .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular), .foregroundColor: NSColor.labelColor, .paragraphStyle: Self.paragraph,
+                ]))
+                lengths.append(addition.length - start)
             }
-            .onChange(of: entries.count) {
-                guard follow, search.current == nil, let last = entries.last else { return }
-                proxy.scrollTo(last.id, anchor: .bottom)
-            }
-            .onChange(of: search.current) { _, current in
-                guard let current else { return }
-                proxy.scrollTo(current, anchor: .center)
-            }
+            storage.append(addition)
+            storage.endEditing()
+            shown = entries.map(\.id)
+            if !highlighted.query.isEmpty { highlighted.query = "" }
         }
-    }
-}
 
-private struct LogRow: View {
-    let entry: LogEntry
-    let prefixColor: Color?
-    let query: String?
-    let isCurrentMatch: Bool
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            if let prefix = entry.prefix {
-                Text(verbatim: "\(prefix) |")
-                    .font(.system(.caption, design: .monospaced).weight(.semibold))
-                    .foregroundStyle(prefixColor ?? .secondary)
+        func highlight(_ query: String, in matches: Set<Int>, current: Int?) {
+            guard (query, matches, current) != highlighted, let text, let storage = text.textStorage else { return }
+            let moved = current != highlighted.current || query != highlighted.query
+            storage.beginEditing()
+            storage.removeAttribute(.backgroundColor, range: NSRange(location: 0, length: storage.length))
+            var start = 0
+            var target: NSRange?
+            for (id, length) in zip(shown, lengths) {
+                let line = NSRange(location: start, length: length)
+                start += length
+                guard !query.isEmpty, matches.contains(id) else { continue }
+                if id == current { target = line }
+                var rest = line
+                while case let found = (storage.string as NSString).range(of: query, options: .caseInsensitive, range: rest), found.length > 0 {
+                    storage.addAttribute(.backgroundColor, value: id == current ? NSColor.systemOrange.withAlphaComponent(0.55) : .systemYellow.withAlphaComponent(0.35), range: found)
+                    rest = NSRange(location: found.upperBound, length: line.upperBound - found.upperBound)
+                }
             }
-            Text(highlighted)
-                .font(.system(.caption, design: .monospaced))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            storage.endEditing()
+            highlighted = (query, matches, current)
+            if moved, let target { text.scrollRangeToVisible(target) }
         }
-    }
 
-    private var highlighted: AttributedString {
-        var attributed = AttributedString(entry.text)
-        guard let query, !query.isEmpty else { return attributed }
-        var searchStart = attributed.startIndex
-        while let range = attributed[searchStart...].range(of: query, options: .caseInsensitive) {
-            attributed[range].backgroundColor = isCurrentMatch ? Color.orange.opacity(0.45) : Color.yellow.opacity(0.35)
-            searchStart = range.upperBound
+        func scrollToEnd(isFollowing: Bool) {
+            defer { wasFollowing = isFollowing; lastEnd = shown.last }
+            guard isFollowing, !wasFollowing || lastEnd != shown.last, let text else { return }
+            if let container = text.textContainer { text.layoutManager?.ensureLayout(for: container) }
+            text.scrollToEndOfDocument(nil)
         }
-        return attributed
+
+        /// Scrolling up means reading something, so new lines shouldn’t pull it away. At the end they may again.
+        @objc func scrolled(_ notification: Notification) {
+            guard let scroll = notification.object as? NSScrollView, let height = scroll.documentView?.frame.height else { return }
+            let isAtEnd = scroll.contentView.bounds.maxY >= height - 24
+            if follow.wrappedValue != isAtEnd { follow.wrappedValue = isAtEnd }
+        }
     }
 }
 
@@ -257,11 +345,9 @@ struct LogSearchBar: View {
             Button("Done") { search.dismiss() }
                 .buttonStyle(.borderless)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
-        .padding(.horizontal, 8)
-        .padding(.top, 6)
+        .padding(.horizontal, 16)
+        .frame(height: 38)
+        Divider()
     }
 }
 
@@ -277,7 +363,30 @@ enum LogExporter {
         panel.nameFieldStringValue = suggestedName
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        let text = entries.map(\.exportLine).joined(separator: "\n")
-        try? text.write(to: url, atomically: true, encoding: .utf8)
+        do {
+            try entries.map(\.exportLine).joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            NSApp.presentError(error)
+        }
+    }
+}
+
+/// Shown while a log has no lines: a spinner at first, since most logs arrive within a moment.
+struct EmptyLogView: View {
+    let description: LocalizedStringKey
+    @State private var isWaiting = true
+
+    var body: some View {
+        Group {
+            if isWaiting {
+                ProgressView()
+            } else {
+                ContentUnavailableView("No Log Output", systemImage: "text.alignleft", description: Text(description))
+            }
+        }
+        .task {
+            guard (try? await Task.sleep(for: .seconds(1.5))) != nil else { return }
+            isWaiting = false
+        }
     }
 }

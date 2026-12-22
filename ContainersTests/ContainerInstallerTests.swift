@@ -13,6 +13,6 @@ struct ContainerInstallerTests {
     }
 
     @Test func requiredVersionTracksApp() {
-        #expect(ContainerInstaller.requiredVersion == "1.0.0")
+        #expect(ContainerInstaller.requiredVersion == "1.8.0")
     }
 }

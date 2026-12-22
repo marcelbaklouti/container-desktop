@@ -40,3 +40,17 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+---
+
+## Product logos
+
+The logos in `Containers/Assets.xcassets/Logos` identify the software an
+image contains. They are trademarks of their respective owners; their use
+does not imply endorsement. The artwork comes from Simple Icons
+(<https://simpleicons.org>), released under CC0 1.0, except for these logos,
+which keep the license of their owners and were recolored:
+
+- Debian, Forgejo, Jenkins, PHP, Rocky Linux, Ruby, Rust:
+  Creative Commons Attribution-ShareAlike
+- OpenTelemetry: Creative Commons Attribution

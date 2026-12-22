@@ -2,133 +2,171 @@ import SwiftUI
 
 struct SystemAreaView: View {
     @Environment(SystemController.self) private var system
+    @Environment(AppModel.self) private var appModel
     @Environment(ContainerInstaller.self) private var installer
     @State private var dnsStore = DNSStore()
-    @State private var isRefreshing = false
     @State private var showAddDNS = false
     @State private var pendingDNSRemoval: String?
     @State private var confirmingStop = false
+    @State private var confirmingRestart = false
+    @State private var confirmingUpdate = false
+    @State private var showCleanUp = false
+    @State private var showDefaults = false
+    @State private var showLogs = false
+
+    private var busyLabel: LocalizedStringKey? {
+        switch system.transition {
+        case .starting: return "Starting…"
+        case .stopping: return "Stopping…"
+        case .restarting: return "Restarting…"
+        case nil: return nil
+        }
+    }
 
     var body: some View {
         Form {
-            Section("Status") {
-                LabeledContent("State") {
-                    StatusBadge(text: "Running", tint: .green)
-                }
-                if let version = system.cliVersion {
-                    LabeledContent("CLI version", value: version)
-                }
-                if let apiVersion = system.status?.apiServerVersion {
-                    LabeledContent("apiserver", value: apiVersion)
-                }
-                if let warning = system.versionWarning {
-                    Label(warning, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
-                }
-            }
-
-            Section("Software Update") {
-                if let latest = installer.latestVersion {
-                    LabeledContent("Latest container release", value: latest)
-                }
-                cliUpdateRow
-            }
-
-            if let usage = system.diskUsage {
-                Section("Disk usage") {
-                    diskRow("Images", entry: usage.images)
-                    diskRow("Containers", entry: usage.containers)
-                    diskRow("Volumes", entry: usage.volumes)
-                }
-            }
-
-            Section("Local DNS domains") {
-                ForEach(dnsStore.domains, id: \.self) { domain in
-                    HStack {
-                        Text(domain).monospaced()
-                        Spacer()
-                        Button(role: .destructive) { pendingDNSRemoval = domain } label: {
-                            Image(systemName: "minus.circle.fill")
+            Section {
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        WorkingButton("Restart", while: "Restarting…", isWorking: system.transition == .restarting) {
+                            if appModel.runningCount > 0 { confirmingRestart = true } else { restart() }
                         }
-                        .buttonStyle(.borderless)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel("Delete domain \(domain)")
-                        .help("Delete Domain \(domain)")
+                        Button("Stop…") { confirmingStop = true }
+                    }
+                    .disabled(busyLabel != nil)
+                } label: {
+                    HStack(spacing: 12) {
+                        SymbolTile("shippingbox.fill", color: .blue, size: 44)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Container System").font(.headline)
+                            StatusBadge(text: busyLabel ?? "Running", tint: busyLabel == nil ? .green : .orange, isBusy: busyLabel != nil)
+                        }
                     }
                 }
-                Button { showAddDNS = true } label: { Label("Add Domain…", systemImage: "plus.circle") }
-                if let dnsError = dnsStore.errorMessage {
-                    Label(dnsError, systemImage: "exclamationmark.triangle")
-                        .font(.caption)
-                        .foregroundStyle(.red)
+                versionRow
+                if let warning = system.versionWarning {
+                    Label { Text(warning) } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+                }
+            }
+
+            Section("Storage") {
+                StorageBar(usage: system.diskUsage)
+                LabeledContent {
+                    Button("Free Up Space…") { showCleanUp = true }
+                } label: {
+                    if let reclaimable = system.diskUsage?.reclaimableBytes {
+                        Text(reclaimable > 0 ? "\(ByteCountFormatStyle(style: .file).format(Int64(reclaimable))) isn’t being used" : "Everything is in use")
+                    } else {
+                        Text("Adding up…").foregroundStyle(.secondary)
+                    }
                 }
             }
 
             Section {
-                Button(role: .destructive) {
-                    confirmingStop = true
+                LabeledContent {
+                    Button("Edit…") { showDefaults = true }
                 } label: {
-                    Label("Stop Container System", systemImage: "stop.fill")
+                    Text("Defaults")
+                    Text("CPU and memory for new containers, builds, and machines")
                 }
+                LabeledContent {
+                    Button("Show…") { showLogs = true }
+                } label: {
+                    Text("System log")
+                    Text("For finding out why something went wrong")
+                }
+            }
+
+            Section {
+                ForEach(dnsStore.domains, id: \.self) { domain in
+                    HStack {
+                        Text(domain)
+                        Spacer()
+                        RemoveButton("Delete Domain \(domain)") { pendingDNSRemoval = domain }
+                    }
+                }
+                LabeledContent {
+                    Button("Add…") { showAddDNS = true }
+                } label: {
+                    Text(dnsStore.domains.isEmpty ? "No domains" : "Another domain").foregroundStyle(.secondary)
+                }
+                if let dnsError = dnsStore.errorMessage {
+                    Label(dnsError, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                }
+            } header: {
+                Text("Local Domains")
+            } footer: {
+                Text("Choose a domain such as “test” when you run a container named web, and it opens at web.test on this Mac.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
         .navigationTitle("System")
         .task { await dnsStore.refresh() }
         .task { await installer.checkForUpdates() }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task { await refresh() }
-                } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
-                }
-                .help("Refresh")
-                .disabled(isRefreshing)
-            }
-        }
+        .refreshCommand { await refresh() }
+        .sheet(isPresented: $showCleanUp) { CleanUpSheet() }
+        .sheet(isPresented: $showDefaults) { RuntimeDefaultsSheet() }
+        .sheet(isPresented: $showLogs) { SystemLogsView() }
         .sheet(isPresented: $showAddDNS) { AddDNSDomainSheet(store: dnsStore) }
-        .confirmationDialog("Delete this DNS domain?", isPresented: dnsRemovalBinding, presenting: pendingDNSRemoval) { domain in
+        .confirmationDialog("Delete this local domain?", isPresented: dnsRemovalBinding, presenting: pendingDNSRemoval) { domain in
             Button("Delete", role: .destructive) { Task { await dnsStore.remove(domain: domain) } }
         } message: { domain in
-            Text("“\(domain)” — requires administrator authorization.")
+            Text("Containers can no longer be opened under “\(domain)”. macOS asks for your password.")
         }
         .confirmationDialog("Stop the container system?", isPresented: $confirmingStop) {
-            Button("Stop", role: .destructive) { Task { await stop() } }
+            Button("Stop", role: .destructive) { Task { await appModel.stopSystem() } }
         } message: {
-            Text("All running containers will be stopped.")
+            Text(appModel.runningCount == 0 ? "Nothing can run until you start it again." : "All running containers stop with it.")
+        }
+        .confirmationDialog("Restart the container system?", isPresented: $confirmingRestart) {
+            Button("Restart") { restart() }
+        } message: {
+            Text("Running containers stop, and start again afterward.")
+        }
+        .confirmationDialog("Update container to \(installer.targetVersion)?", isPresented: $confirmingUpdate) {
+            Button("Stop and Update") { Task { await appModel.updateRuntime() } }
+        } message: {
+            Text("The container system has to stop during the update, so running containers are stopped, and started again afterward.")
         }
     }
 
-    @ViewBuilder
-    private var cliUpdateRow: some View {
-        switch installer.phase {
-        case .downloading(let fraction):
-            VStack(alignment: .leading, spacing: 4) {
-                ProgressView(value: fraction)
-                Text("Downloading… \(String(Int(fraction * 100)))%")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        case .checking, .verifying, .installing:
-            HStack(spacing: 8) {
+    /// One row for the version and its update, whatever is going on, so the sections below never move.
+    private var versionRow: some View {
+        LabeledContent {
+            switch installer.phase {
+            case let .downloading(fraction):
+                ProgressView(value: fraction).frame(width: 140)
+            case .checking, .verifying, .installing:
                 ProgressView().controlSize(.small)
-                Text(installer.phaseDescription).foregroundStyle(.secondary)
+            default:
+                if installer.isUpdateAvailable {
+                    Button("Update…") { confirmingUpdate = true }.buttonStyle(.glassProminent)
+                }
             }
-        case .failed(let message):
-            Label(message, systemImage: "exclamationmark.triangle")
-                .font(.callout)
-                .foregroundStyle(.red)
+        } label: {
+            Text("Version \(system.status?.serverVersion ?? system.cliVersion ?? "")")
+            Text(updateStatus).foregroundStyle(updateFailed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+        }
+    }
+
+    private var updateFailed: Bool {
+        if case .failed = installer.phase { true } else { false }
+    }
+
+    private var updateStatus: String {
+        switch installer.phase {
+        case let .downloading(fraction): String(localized: "Downloading… \(fraction.formatted(.percent.precision(.fractionLength(0))))")
+        case let .failed(message): message
+        case .checking, .verifying, .installing: installer.phaseDescription
         default:
             if installer.isUpdateAvailable {
-                Button {
-                    Task { await installer.installOrUpdate() }
-                } label: {
-                    Label("Update to \(installer.targetVersion)", systemImage: "arrow.down.circle")
-                }
+                String(localized: "Version \(installer.targetVersion) is available")
+            } else if installer.latestVersion != nil {
+                String(localized: "This is the newest version")
             } else {
-                Label("Up to date", systemImage: "checkmark.circle")
-                    .foregroundStyle(.secondary)
+                String(localized: "Looking for a newer version…")
             }
         }
     }
@@ -137,24 +175,73 @@ struct SystemAreaView: View {
         Binding(get: { pendingDNSRemoval != nil }, set: { if !$0 { pendingDNSRemoval = nil } })
     }
 
-    private func diskRow(_ title: LocalizedStringKey, entry: DiskUsageEntry) -> some View {
-        LabeledContent(title) {
-            Text(Int64(entry.sizeInBytes), format: .byteCount(style: .file))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-        }
-    }
-
     private func refresh() async {
-        isRefreshing = true
         await system.refresh()
         await dnsStore.refresh()
         await installer.checkForUpdates()
-        isRefreshing = false
     }
 
-    private func stop() async {
-        try? await system.stop()
+    private func restart() {
+        Task { await appModel.restartSystem() }
+    }
+}
+
+/// What takes up space, as one bar like in System Settings › Storage.
+private struct StorageBar: View {
+    let usage: DiskUsage?
+
+    private struct Part: Identifiable {
+        let id: String
+        let title: LocalizedStringKey
+        let bytes: Int?
+        let color: Color
+    }
+
+    private var parts: [Part] {
+        [
+            Part(id: "images", title: "Images", bytes: usage?.images.sizeInBytes, color: .blue),
+            Part(id: "containers", title: "Containers", bytes: usage?.containers.sizeInBytes, color: .green),
+            Part(id: "volumes", title: "Volumes", bytes: usage?.volumes.sizeInBytes, color: .indigo),
+        ]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            LabeledContent("Used") {
+                Text(size(usage?.totalBytes)).monospacedDigit()
+            }
+            GeometryReader { proxy in
+                HStack(spacing: 2) {
+                    ForEach(parts) { part in
+                        if let bytes = part.bytes, bytes > 0 {
+                            Rectangle()
+                                .fill(part.color.gradient)
+                                .frame(width: max(4, (proxy.size.width - 4) * Double(bytes) / Double(max(usage?.totalBytes ?? 1, 1))))
+                        }
+                    }
+                }
+            }
+            .frame(height: 18)
+            .background(.quaternary)
+            .clipShape(.rect(cornerRadius: 6))
+            .accessibilityHidden(true)
+            HStack(spacing: 18) {
+                ForEach(parts) { part in
+                    HStack(spacing: 6) {
+                        Circle().fill(part.color).frame(width: 8, height: 8).accessibilityHidden(true)
+                        Text(part.title)
+                        Text(size(part.bytes)).foregroundStyle(.secondary).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .font(.callout)
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func size(_ bytes: Int?) -> String {
+        bytes.map { Int64($0).formatted(.byteCount(style: .file, spellsOutZero: false)) } ?? "–"
     }
 }
 
@@ -167,30 +254,24 @@ struct AddDNSDomainSheet: View {
     @State private var isWorking = false
 
     var body: some View {
-        NavigationStack {
+        TitledSheet(Text("Add Local Domain")) {
             Form {
-                Section("Local DNS domain") {
-                    TextField("Domain", text: $domain, prompt: Text("test"))
-                    TextField("IP Address", text: $localhost, prompt: Text("127.0.0.1 (optional)"))
-                }
                 Section {
-                    Text("Creating a local DNS domain requires administrator authorization.")
+                    TextField("Domain", text: $domain, prompt: Text("test"))
+                    TextField("IP address", text: $localhost, prompt: Text("optional"))
+                } footer: {
+                    Text("macOS asks for your password to add the domain.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
-                if let error = store.errorMessage {
-                    Section {
-                        Label(error, systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.red)
-                    }
-                }
             }
             .formStyle(.grouped)
-            .navigationTitle("Add DNS Domain")
+            .disabled(isWorking)
+            .errorBar(store.errorMessage)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(isWorking) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isWorking ? "Adding…" : "Add") {
+                    WorkingButton("Add", while: "Adding…", isWorking: isWorking) {
                         Task {
                             isWorking = true
                             let added = await store.add(domain: domain, localhost: localhost)
@@ -202,6 +283,6 @@ struct AddDNSDomainSheet: View {
                 }
             }
         }
-        .frame(minWidth: 440, minHeight: 300)
+        .frame(width: 440, height: 290)
     }
 }

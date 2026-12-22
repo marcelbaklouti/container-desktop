@@ -2,10 +2,7 @@ import SwiftUI
 
 struct MachinesListView: View {
     @Environment(AppModel.self) private var appModel
-    @State private var store = MachineStore()
     @State private var searchText = ""
-    @State private var selection: Set<String> = []
-    @State private var showInspector = false
     @State private var showCreate = false
     @State private var reconfiguring: Machine?
     @State private var shellMachine: Machine?
@@ -13,32 +10,38 @@ struct MachinesListView: View {
 
     @AppStorage("pollInterval") private var pollIntervalRaw = PollInterval.standard.rawValue
 
+    private var store: MachineStore { appModel.machines }
+
+    private var selection: Set<String> {
+        get { appModel.navigator.machineSelection }
+        nonmutating set { appModel.navigator.machineSelection = newValue }
+    }
+
     var body: some View {
         decoratedList
             .navigationTitle("Machines")
-            .searchable(text: $searchText, prompt: "Filter machines")
+            .areaSearch(text: $searchText, prompt: "Filter machines")
+            .itemInspector(hasSelection: !selection.isEmpty) { inspectorContent }
             .toolbar { toolbarContent }
             .task(id: pollIntervalRaw) { await store.poll(every: (PollInterval(rawValue: pollIntervalRaw) ?? .standard).secondary) }
-            .inspector(isPresented: $showInspector) {
-                inspectorContent
-                    .inspectorColumnWidth(min: 300, ideal: 340, max: 520)
-            }
-            .onChange(of: selection) { _, value in showInspector = value.count == 1 }
-        .onChange(of: store.machines) { _, items in
+            .newItemCommand("New Machine…") { showCreate = true }
+            .refreshCommand { await store.refresh(surfacingErrors: true) }
+        .onChange(of: store.machines, initial: true) { _, items in
+            guard store.hasLoaded else { return }
             let trimmed = selection.intersection(Set(items.map(\.id)))
             if trimmed != selection { selection = trimmed }
         }
-        .sheet(isPresented: $showCreate) { CreateMachineSheet(store: store) }
+        .sheet(isPresented: $showCreate) { CreateMachineSheet(store: store) { selection = [$0] } }
         .sheet(item: $reconfiguring) { machine in ReconfigureMachineSheet(store: store, machine: machine) }
         .sheet(item: $shellMachine) { machine in MachineTerminalSheet(machineID: machine.id) }
-        .confirmationDialog(pendingDeletion.count == 1 ? "Delete this machine?" : "Delete \(pendingDeletion.count) machines?", isPresented: deletionBinding) {
+        .confirmationDialog(pendingDeletion.count == 1 ? "Delete “\(pendingDeletion.first?.id ?? "")”?" : "Delete \(pendingDeletion.count) machines?", isPresented: deletionBinding) {
             Button("Delete", role: .destructive) {
                 let ids = pendingDeletion.map(\.id)
                 pendingDeletion = []
                 Task { await store.delete(ids) }
             }
         } message: {
-            Text(pendingDeletion.count == 1 ? (pendingDeletion.first?.id ?? "") : "This permanently deletes \(pendingDeletion.count) machines.")
+            Text("Everything installed and stored in \(pendingDeletion.count == 1 ? "it" : "them") is deleted for good. Your home folder on this Mac isn’t touched.")
         }
         .issueAlert(issueBinding) { remedy in
             Task { await appModel.perform(remedy) }
@@ -46,12 +49,14 @@ struct MachinesListView: View {
     }
 
     private var decoratedList: some View {
-        List(selection: $selection) {
-            ForEach(store.machines.filter { searchText.isEmpty || $0.id.localizedCaseInsensitiveContains(searchText) }) { machine in
-                MachineRow(machine: machine, isStopping: store.pendingStops.contains(machine.id))
+        List(selection: Bindable(appModel.navigator).machineSelection) {
+            ForEach(filteredMachines) { machine in
+                MachineRow(machine: machine, state: state(of: machine))
                     .tag(machine.id)
             }
         }
+        .showsSelection(selection, hasLoaded: store.hasLoaded)
+        .itemMenu(isEmpty: selection.isEmpty) { machineMenu(selection) }
         .contextMenu(forSelectionType: String.self) { ids in
             machineMenu(ids)
         }
@@ -59,7 +64,7 @@ struct MachinesListView: View {
             let selected = store.machines.filter { selection.contains($0.id) }
             if !selected.isEmpty { pendingDeletion = selected }
         }
-        .appAnimation(store.machines)
+        .listAnimation(store.machines, hasLoaded: store.hasLoaded)
         .overlay { emptyState }
     }
 
@@ -68,23 +73,33 @@ struct MachinesListView: View {
         ToolbarItem {
             Button { showCreate = true } label: { Label("Create Machine", systemImage: "plus") }
                 .help("Create Machine…")
-                .keyboardShortcut("n", modifiers: .command)
-        }
-        ToolbarItem {
-            Button { showInspector.toggle() } label: { Label(showInspector ? "Hide Inspector" : "Show Inspector", systemImage: "sidebar.right") }
-                .help(showInspector ? "Hide Inspector" : "Show Inspector")
-                .keyboardShortcut("i", modifiers: [.command, .option])
         }
     }
 
     @ViewBuilder
     private var inspectorContent: some View {
         if selection.count == 1, let id = selection.first, let selected = store.machines.first(where: { $0.id == id }) {
-            MachineDetailView(machine: selected)
+            VStack(spacing: 0) {
+                DetailHeader(title: selected.id, subtitle: selected.ipAddress ?? "") {
+                    SymbolTile("server.rack", color: .gray, size: 56)
+                } status: {
+                    state(of: selected).badge
+                } actions: {
+                    Button { shellMachine = selected } label: { Label("Open Shell", systemImage: "terminal") }
+                    Button { reconfiguring = selected } label: { Label("Edit…", systemImage: "gearshape") }
+                    Button { Task { selected.isRunning ? await store.stop(selected) : await store.start(selected) } } label: {
+                        ZStack {
+                            Label("Start", systemImage: "play.fill").opacity(selected.isRunning ? 0 : 1).accessibilityHidden(selected.isRunning)
+                            Label("Stop", systemImage: "stop.fill").opacity(selected.isRunning ? 1 : 0).accessibilityHidden(!selected.isRunning)
+                        }
+                    }
+                    .disabled(state(of: selected).isBusy)
+                }
+                MachineDetailView(machine: selected, store: store)
+                    .id(selected.id)
+            }
         } else if selection.count > 1 {
             ContentUnavailableView("\(selection.count) Selected", systemImage: "server.rack", description: Text("Select a single machine to inspect it."))
-        } else {
-            ContentUnavailableView("No Selection", systemImage: "server.rack", description: Text("Select a machine to inspect it."))
         }
     }
 
@@ -96,7 +111,13 @@ struct MachinesListView: View {
             if !machine.isDefault {
                 Button { Task { await store.setDefault(machine) } } label: { Label("Set as Default", systemImage: "checkmark.circle") }
             }
-            Button { reconfiguring = machine } label: { Label("Edit Settings…", systemImage: "gearshape") }
+            Button { reconfiguring = machine } label: { Label("Edit…", systemImage: "gearshape") }
+        }
+        let stopped = selected.filter { !$0.isRunning && !store.pendingStarts.contains($0.id) }
+        if !stopped.isEmpty {
+            Button {
+                Task { for machine in stopped { await store.start(machine) } }
+            } label: { Label(stopped.count == 1 ? "Start" : "Start \(stopped.count)", systemImage: "play.fill") }
         }
         let running = selected.filter { $0.isRunning && !store.pendingStops.contains($0.id) }
         if !running.isEmpty {
@@ -106,10 +127,16 @@ struct MachinesListView: View {
         }
         if !selected.isEmpty {
             Divider()
-            Button(role: .destructive) { pendingDeletion = selected } label: {
-                Label(selected.count == 1 ? "Delete" : "Delete \(selected.count)", systemImage: "trash")
-            }
+            DeleteMenuButton(selected.count == 1 ? String(localized: "Delete…") : String(localized: "Delete \(selected.count)…")) { pendingDeletion = selected }
         }
+    }
+
+    private func state(of machine: Machine) -> MachineState {
+        MachineState(status: machine.status, isStopping: store.pendingStops.contains(machine.id), isStarting: store.pendingStarts.contains(machine.id), isDeleting: store.pendingDeletions.contains(machine.id))
+    }
+
+    private var filteredMachines: [Machine] {
+        store.machines.filter { searchText.isEmpty || $0.id.localizedCaseInsensitiveContains(searchText) }
     }
 
     @ViewBuilder
@@ -120,7 +147,7 @@ struct MachinesListView: View {
             EmptyStateGuide(
                 icon: "server.rack",
                 title: "No Machines",
-                message: "Containers run inside a lightweight Linux machine. Most setups need only the default one.",
+                message: "A machine is a full Linux system that keeps its changes, with your home folder inside. Use one for tools that only run on Linux. Containers don’t need it.",
                 primaryLabel: "Create a Machine",
                 primaryAction: { showCreate = true },
                 shortcuts: [
@@ -129,6 +156,8 @@ struct MachinesListView: View {
                     KeyboardHint(label: "Settings", keys: "⌘,"),
                 ]
             )
+        } else if filteredMachines.isEmpty, !searchText.isEmpty {
+            ContentUnavailableView.search(text: searchText)
         }
     }
 
@@ -141,145 +170,170 @@ struct MachinesListView: View {
     }
 }
 
-func machineStatusLabel(_ status: String) -> LocalizedStringKey {
-    switch status {
-    case "running": "Running"
-    case "stopped": "Stopped"
-    case "starting": "Starting"
-    case "stopping": "Stopping"
-    default: LocalizedStringKey(status.capitalized)
+struct MachineState {
+    let status: String
+    let isStopping: Bool
+    let isStarting: Bool
+    let isDeleting: Bool
+
+    var isBusy: Bool { isDeleting || isStopping || isStarting || status == "starting" || status == "stopping" }
+
+    var label: String {
+        if isDeleting { return String(localized: "Deleting…") }
+        if isStopping || status == "stopping" { return String(localized: "Stopping…") }
+        if isStarting || status == "starting" { return String(localized: "Starting…") }
+        switch status {
+        case "running": return String(localized: "Running")
+        case "stopped": return String(localized: "Stopped")
+        default: return status.capitalized
+        }
+    }
+
+    var badge: StatusBadge {
+        StatusBadge(text: LocalizedStringKey(label), tint: isBusy ? .orange : status == "running" ? .green : .gray, isBusy: isBusy)
     }
 }
 
 struct MachineRow: View {
     let machine: Machine
-    var isStopping = false
+    let state: MachineState
 
-    var body: some View {
+    private func row(isRoomy: Bool) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "server.rack")
-                .foregroundStyle(.tint)
-                .font(.title3)
-                .accessibilityHidden(true)
+            SymbolTile("server.rack", color: .gray)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(machine.id).font(.headline)
-                    if machine.isDefault { StatusBadge(text: "Default", tint: .blue) }
+                    Text(machine.id).font(.headline).lineLimit(1).truncationMode(.middle).help(machine.id)
+                    if machine.isDefault { TagLabel("Default") }
                 }
                 Text("\(machine.cpus.formatted(.number.grouping(.never))) CPU · \(ByteCountFormatStyle(style: .memory).format(Int64(machine.memory)))")
-                    .font(.caption)
+                    .font(.callout)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-            Spacer()
-            if let ip = machine.ipAddress {
-                Text(ip).font(.caption.monospaced()).foregroundStyle(.secondary)
+            .layoutPriority(1)
+            Spacer(minLength: 0)
+            if isRoomy, let ip = machine.ipAddress {
+                Text(ip).font(.caption.monospaced()).foregroundStyle(.secondary).fixedSize()
             }
-            if isStopping {
-                ProgressView()
-                    .controlSize(.small)
-                    .accessibilityHidden(true)
-                StatusBadge(text: "Stopping…", tint: .orange)
-            } else {
-                StatusBadge(text: machineStatusLabel(machine.status), tint: machine.isRunning ? .green : .gray)
-            }
+            state.badge
+                .frame(width: 104, alignment: .leading)
+                .layoutPriority(1)
         }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(machine.id)
-        .accessibilityValue(accessibilityValue)
+    }
+
+    var body: some View {
+        RoomyRow(content: row)
+            .padding(.vertical, 5)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(machine.id)
+            .accessibilityValue(accessibilityValue)
     }
 
     private var accessibilityValue: String {
         let mem = ByteCountFormatStyle(style: .memory).format(Int64(machine.memory))
-        let status = isStopping ? String(localized: "Stopping") : machine.status.capitalized
-        return "\(status), \(machine.cpus) CPU, \(mem)"
+        return ([state.label] + (machine.isDefault ? [String(localized: "Default")] : []) + ["\(machine.cpus) CPU", mem]).joined(separator: ", ")
     }
 }
 
 struct MachineDetailView: View {
     let machine: Machine
+    let store: MachineStore
+    @State private var details: MachineDetails?
 
     var body: some View {
         Form {
             Section {
-                LabeledContent("ID", value: machine.id)
-                LabeledContent("Status") {
-                    StatusBadge(text: machineStatusLabel(machine.status), tint: machine.isRunning ? .green : .gray)
+                LabeledContent("Image") { Text(verbatim: details?.image.map { ImageName.short($0.reference) } ?? " ") }
+                LabeledContent("Signs in as") { Text(verbatim: details?.userSetup?.username ?? " ") }
+                LabeledContent("Home folder") { Text(verbatim: details?.homeMount.map(MachineDetails.homeAccessLabel) ?? " ") }
+                LabeledContent("Default", value: machine.isDefault ? String(localized: "Yes") : String(localized: "No"))
+                if let createdDate = machine.createdDate {
+                    DateRow("Created", createdDate)
                 }
-                LabeledContent("Default", value: machine.isDefault ? "Yes" : "No")
-                if let ip = machine.ipAddress { LabeledContent("IP", value: ip) }
-                LabeledContent("Created", value: DateText.relative(machine.createdDate))
             }
             Section("Resources") {
-                LabeledContent("CPUs", value: machine.cpus.formatted())
+                LabeledContent("CPU", value: machine.cpus.formatted())
                 LabeledContent("Memory") { Text(Int64(machine.memory), format: .byteCount(style: .memory)) }
-                LabeledContent("Disk") { Text(Int64(machine.diskSize), format: .byteCount(style: .file)) }
+                if let diskSize = machine.diskSize {
+                    LabeledContent("Disk") { Text(Int64(diskSize), format: .byteCount(style: .file)) }
+                }
             }
         }
         .formStyle(.grouped)
         .textSelection(.enabled)
-        .navigationTitle(machine.id)
+        .task(id: machine) { details = await store.details(of: machine.id) }
     }
 }
 
 struct CreateMachineSheet: View {
     @Environment(\.dismiss) private var dismiss
     let store: MachineStore
+    let onCreate: (String) -> Void
 
-    @State private var image = ""
+    @State private var image = "alpine:3.22"
     @State private var name = ""
     @State private var cpus = ""
     @State private var memory = ""
     @State private var homeMount = "rw"
     @State private var setDefault = false
-    @State private var isCreating = false
-    @State private var error: String?
+    @State private var run = CommandRun()
 
     var body: some View {
-        NavigationStack {
+        TitledSheet(Text("Create Machine")) {
             Form {
-                Section("Machine") {
+                Section {
                     TextField("Image", text: $image, prompt: Text("alpine:3.22"))
-                    TextField("Name", text: $name, prompt: Text("optional"))
+                    NameField(name: $name, prompt: Text(verbatim: suggestedName), problem: problem)
                 }
                 Section("Resources") {
-                    TextField("CPUs", text: $cpus, prompt: Text("default"))
-                    TextField("Memory", text: $memory, prompt: Text("e.g. 2G (default: half of system)"))
-                    Picker("Home mount", selection: $homeMount) {
+                    CPUPicker(selection: $cpus)
+                    MemoryPicker(selection: $memory, automatic: "Half of this Mac’s")
+                    Picker("Home folder", selection: $homeMount) {
                         Text("Read/write").tag("rw")
                         Text("Read-only").tag("ro")
                         Text("None").tag("none")
                     }
                 }
                 Section {
-                    Toggle("Set as default", isOn: $setDefault)
-                }
-                if let error {
-                    Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+                    Toggle(isOn: $setDefault) {
+                        Text("Set as default")
+                        Text("Commands in Terminal use it when they don’t name a machine")
+                    }
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Create Machine")
+            .disabled(run.isRunning)
+            .progressBar(run, startingTitle: "Creating the Machine…", finishedTitle: "Created")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    if run.isRunning {
+                        Button("Stop") { run.cancel() }
+                    } else {
+                        Button("Cancel") { dismiss() }
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isCreating ? "Creating…" : "Create") { Task { await create() } }
-                        .disabled(image.isEmpty || isCreating)
+                    Button("Create") { Task { await create() } }
+                        .disabled(image.isEmpty || problem != nil || run.isRunning)
                 }
             }
         }
-        .frame(minWidth: 480, minHeight: 440)
+        .frame(width: 480, height: 480)
+        .interactiveDismissDisabled(run.isRunning)
     }
 
+    private var problem: String? { ItemName.machine.problem(with: name, existing: run.isRunning ? [] : Set(store.machines.map(\.id))) }
+    private var suggestedName: String { ItemName.suggestedMachineName(forImage: image, existing: Set(store.machines.map(\.id))) }
+
     private func create() async {
-        isCreating = true
-        error = nil
-        do {
-            try await store.create(image: image, name: name, cpus: cpus, memory: memory, homeMount: homeMount, setDefault: setDefault)
+        if name.isEmpty { name = suggestedName }
+        let arguments = MachineStore.createArguments(image: image, name: name, cpus: cpus, memory: memory, homeMount: homeMount, setDefault: setDefault)
+        let succeeded = await run.run(arguments)
+        await store.refresh()
+        if succeeded {
+            onCreate(name)
             dismiss()
-        } catch {
-            self.error = (error as? RuntimeError)?.localizedMessage ?? error.localizedDescription
-            isCreating = false
         }
     }
 }
@@ -289,47 +343,65 @@ struct ReconfigureMachineSheet: View {
     let store: MachineStore
     let machine: Machine
 
-    @State private var cpus = ""
-    @State private var memory = ""
+    @State private var cpus: String
+    @State private var memory: String
     @State private var homeMount = ""
+    @State private var savedHomeMount = ""
     @State private var isSaving = false
     @State private var error: String?
 
+    init(store: MachineStore, machine: Machine) {
+        self.store = store
+        self.machine = machine
+        _cpus = State(initialValue: String(machine.cpus))
+        _memory = State(initialValue: MemoryText.compact(machine.memory))
+    }
+
+    private var newCPUs: String { cpus == String(machine.cpus) ? "" : cpus }
+    private var newMemory: String { memory == MemoryText.compact(machine.memory) ? "" : memory }
+
     var body: some View {
-        NavigationStack {
+        TitledSheet(Text("Edit \(machine.id)")) {
             Form {
-                Section("Reconfigure \(machine.id)") {
-                    TextField("CPUs", text: $cpus, prompt: Text(machine.cpus.formatted()))
-                    TextField("Memory", text: $memory, prompt: Text("e.g. 4G"))
-                    Picker("Home mount", selection: $homeMount) {
-                        Text("Unchanged").tag("")
+                Section {
+                    CPUPicker(selection: $cpus, automatic: nil)
+                    MemoryPicker(selection: $memory, automatic: nil)
+                    Picker("Home folder", selection: $homeMount) {
+                        if homeMount.isEmpty { Text(verbatim: " ").tag("") }
                         Text("Read/write").tag("rw")
                         Text("Read-only").tag("ro")
                         Text("None").tag("none")
                     }
-                }
-                if let error {
-                    Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+                } footer: {
+                    Text(machine.isRunning ? "Changes apply once you stop and start the machine." : "Changes apply when the machine starts.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Reconfigure Machine")
+            .disabled(isSaving)
+            .task {
+                savedHomeMount = await store.details(of: machine.id)?.homeMount ?? ""
+                if homeMount.isEmpty { homeMount = savedHomeMount }
+            }
+            .errorBar(error)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(isSaving) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isSaving ? "Saving…" : "Save") { Task { await save() } }
-                        .disabled(isSaving || (cpus.isEmpty && memory.isEmpty && homeMount.isEmpty))
+                    WorkingButton("Save", while: "Saving…", isWorking: isSaving) { Task { await save() } }
+                        .disabled(isSaving || (newCPUs.isEmpty && newMemory.isEmpty && homeMount == savedHomeMount))
                 }
             }
         }
-        .frame(minWidth: 460, minHeight: 320)
+        .frame(width: 460, height: 360)
+        .interactiveDismissDisabled(isSaving)
     }
 
     private func save() async {
         isSaving = true
         error = nil
         do {
-            try await store.reconfigure(machine, cpus: cpus, memory: memory, homeMount: homeMount)
+            try await store.reconfigure(machine, cpus: newCPUs, memory: newMemory, homeMount: homeMount == savedHomeMount ? "" : homeMount)
             dismiss()
         } catch {
             self.error = (error as? RuntimeError)?.localizedMessage ?? error.localizedDescription

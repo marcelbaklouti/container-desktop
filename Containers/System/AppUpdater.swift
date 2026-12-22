@@ -64,14 +64,17 @@ final class AppUpdater {
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
+            let status = (response as? HTTPURLResponse)?.statusCode
             // 404 simply means no published release yet — leave the latest version unknown.
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return }
+            if status == 404 { return }
+            guard status == 200 else { throw URLError(.badServerResponse) }
             let release = try JSONDecoder().decode(GitHubRelease.self, from: data)
             latestVersion = release.tagName.hasPrefix("v") ? String(release.tagName.dropFirst()) : release.tagName
             assetURL = release.assets.first(where: { $0.name.hasSuffix(".dmg") })?.browserDownloadURL
             await reconcileStaging()
         } catch {
-            // A failed update check is non-fatal.
+            // A download that is ready stays ready.
+            if stagedApp == nil { phase = .failed(String(localized: "Couldn’t check for updates. Check your internet connection.")) }
         }
     }
 

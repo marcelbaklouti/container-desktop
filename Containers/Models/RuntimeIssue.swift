@@ -30,7 +30,8 @@ nonisolated struct RuntimeIssue: Identifiable {
 }
 
 /// Turns a RuntimeError plus what the app was doing into a titled, human-readable issue with a
-/// recovery action. The stderr patterns are matched against real CLI 1.0.0 output.
+/// recovery action. The stderr patterns are matched against real CLI 1.0.0 output
+/// and unchanged in the 1.8.0 sources.
 nonisolated enum IssueMapper {
     nonisolated enum Context {
         case deleteContainer(id: String)
@@ -85,28 +86,10 @@ nonisolated enum IssueMapper {
                 rawDetails: details
             )
         case let .deleteVolume(name, mountedBy) where message.localizedCaseInsensitiveContains("in use"):
-            let reason = mountedBy.isEmpty
-                ? String(localized: "A container is using this volume. Stop that container, then delete the volume.")
-                : String(localized: "It’s mounted by \(mountedBy.formatted(.list(type: .and))). Stop \(mountedBy.count == 1 ? "it" : "them") first, then delete the volume.")
-            return RuntimeIssue(
-                title: String(localized: "“\(name)” Is in Use"),
-                reason: reason,
-                remedyLabel: mountedBy.isEmpty ? nil : String(localized: "Show \(mountedBy.count == 1 ? "Container" : "Containers")"),
-                remedy: mountedBy.isEmpty ? .none : .revealContainers(mountedBy),
-                rawDetails: details
-            )
+            return .volumeInUse(name, mountedBy: mountedBy, details: details)
         case let .deleteNetwork(name, attachedTo) where message.contains("referring containers") || message.localizedCaseInsensitiveContains("in use"):
             let attached = attachedTo.isEmpty ? parseReferringContainers(from: message) : attachedTo
-            let reason = attached.isEmpty
-                ? String(localized: "A container is attached to this network. Delete that container, then delete the network.")
-                : String(localized: "\(attached.formatted(.list(type: .and))) \(attached.count == 1 ? "is" : "are") attached to it. Delete \(attached.count == 1 ? "that container" : "those containers"), then delete the network.")
-            return RuntimeIssue(
-                title: String(localized: "“\(name)” Is in Use"),
-                reason: reason,
-                remedyLabel: attached.isEmpty ? nil : String(localized: "Show \(attached.count == 1 ? "Container" : "Containers")"),
-                remedy: attached.isEmpty ? .none : .revealContainers(attached),
-                rawDetails: details
-            )
+            return .networkInUse(name, attachedTo: attached, details: details)
         default:
             return RuntimeIssue(title: fallbackTitle(for: context), reason: message, rawDetails: details)
         }
@@ -141,5 +124,36 @@ nonisolated enum IssueMapper {
         return list.split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
+    }
+}
+
+/// The runtime keeps volumes and networks for stopped containers too, so stopping one isn't enough.
+nonisolated extension RuntimeIssue {
+    static func volumeInUse(_ name: String, mountedBy: [String], details: String? = nil) -> RuntimeIssue {
+        inUse(
+            name, by: mountedBy, details: details,
+            reason: mountedBy.isEmpty
+                ? String(localized: "A container is using this volume. Delete that container, then delete the volume.")
+                : String(localized: "\(mountedBy.formatted(.list(type: .and))) \(mountedBy.count == 1 ? "uses" : "use") it. Delete \(mountedBy.count == 1 ? "that container" : "those containers") first, then the volume.")
+        )
+    }
+
+    static func networkInUse(_ name: String, attachedTo: [String], details: String? = nil) -> RuntimeIssue {
+        inUse(
+            name, by: attachedTo, details: details,
+            reason: attachedTo.isEmpty
+                ? String(localized: "A container is attached to this network. Delete that container, then delete the network.")
+                : String(localized: "\(attachedTo.formatted(.list(type: .and))) \(attachedTo.count == 1 ? "is" : "are") attached to it. Delete \(attachedTo.count == 1 ? "that container" : "those containers") first, then the network.")
+        )
+    }
+
+    private static func inUse(_ name: String, by containers: [String], details: String?, reason: String) -> RuntimeIssue {
+        RuntimeIssue(
+            title: String(localized: "“\(name)” Is in Use"),
+            reason: reason,
+            remedyLabel: containers.isEmpty ? nil : String(localized: "Show \(containers.count == 1 ? "Container" : "Containers")"),
+            remedy: containers.isEmpty ? .none : .revealContainers(containers),
+            rawDetails: details
+        )
     }
 }

@@ -19,14 +19,14 @@ final class RegistryStore {
             logins = try await client.decode([RegistryLogin].self, from: ["registry", "list", "--format", "json"])
             issue = nil
         } catch {
-            issue = IssueMapper.issue(for: error, context: .generic(actionTitle: String(localized: "Couldn’t Read Registry Logins")))
+            issue = IssueMapper.issue(for: error, context: .generic(actionTitle: String(localized: "Couldn’t Read Your Registries")))
         }
         hasLoaded = true
     }
 
     func login(server: String, username: String, password: String) async throws {
         _ = try await client.data(
-            for: ["registry", "login", "--username", username, "--password-stdin", server],
+            for: ["registry", "login"] + RegistryScheme.arguments(forServer: server) + ["--username", username, "--password-stdin", server],
             input: Data(password.utf8)
         )
         await refresh()
@@ -41,10 +41,10 @@ final class RegistryStore {
         for hostname in hostnames {
             do { _ = try await client.data(for: ["registry", "logout", hostname]) }
             catch {
-                if firstIssue == nil { firstIssue = IssueMapper.issue(for: error, context: .generic(actionTitle: String(localized: "Couldn’t Log Out"))) }
+                if firstIssue == nil { firstIssue = IssueMapper.issue(for: error, context: .generic(actionTitle: String(localized: "Couldn’t Sign Out"))) }
             }
         }
-        if let firstIssue { issue = firstIssue }
         await refresh()
+        if let firstIssue { issue = firstIssue }
     }
 }

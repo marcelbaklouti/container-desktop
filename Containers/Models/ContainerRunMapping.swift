@@ -43,12 +43,12 @@ extension RunConfiguration {
             return TextItem(text: spec)
         }
 
-        for mount in container.configuration.mounts {
+        for mount in container.configuration.mounts where mount.source != HostsFiles.path(for: container) {
             if let volumeName = mount.type.volume?.name {
                 var spec = "\(volumeName):\(mount.destination)"
                 if mount.options.contains("ro") { spec += ":ro" }
                 volumes.append(TextItem(text: spec))
-            } else if mount.type.bind != nil {
+            } else if mount.type.virtiofs != nil {
                 var spec = "\(mount.source):\(mount.destination)"
                 if mount.options.contains("ro") { spec += ":ro" }
                 volumes.append(TextItem(text: spec))
@@ -67,7 +67,8 @@ extension RunConfiguration {
             network = networkName
         }
 
-        let reservedKeys: Set<String> = [Container.projectLabelKey, "com.docker.compose.service", "com.docker.compose.project.config_files", "com.docker.compose.project.working_dir", DockerMigrator.migrationLabelKey]
+        let reservedKeys = Set([Container.projectLabelKey, "com.docker.compose.service", "com.docker.compose.project.config_files", "com.docker.compose.project.working_dir", DockerMigrator.migrationLabelKey])
+            .union(BehaviorLabel.all)
         let imageLabels = imageConfig?.labels ?? [:]
         labels = container.configuration.labels
             .filter { !reservedKeys.contains($0.key) && imageLabels[$0.key] != $0.value }
@@ -97,24 +98,42 @@ extension RunConfiguration {
             notes.append(String(localized: "The command couldn’t be checked against the image’s defaults — review it before running."))
         }
 
-        let userID = process.user.id
-        if userID.uid != 0 || userID.gid != 0 {
-            user = "\(userID.uid):\(userID.gid)"
+        if let processUser = process.user.runArgument, processUser != imageConfig?.user {
+            user = processUser
         }
         if container.configuration.platform.architecture == "amd64" {
             platform = .intel
             rosetta = container.configuration.rosetta
         }
 
-        notes.append(String(localized: "Not carried over: remove-on-exit, SSH agent forwarding, and init options aren’t recorded in a container’s configuration."))
+        restartPolicy = container.restartPolicy
+        healthCheck = container.healthCheck
+        aliases = container.configuration.labels[BehaviorLabel.aliases]?.replacing(",", with: ", ") ?? ""
+        extraHosts = (container.configuration.labels[BehaviorLabel.extraHosts] ?? "").split(separator: ",").map { TextItem(text: String($0)) }
+        usesInit = container.configuration.useInit ?? false
+        forwardSSHAgent = container.configuration.ssh ?? false
+        addedCapabilities = container.configuration.capAdd?.joined(separator: ", ") ?? ""
+        droppedCapabilities = container.configuration.capDrop?.joined(separator: ", ") ?? ""
+        dnsServers = container.configuration.dns?.nameservers?.joined(separator: ", ") ?? ""
+
+        notes.append(String(localized: "If the original deletes itself when it stops, turn that on here again."))
     }
 
     /// Joins argv back into the sheet's command field, double-quoting spaced words so the
     /// compose tokenizer splits them back identically.
     nonisolated static func sheetCommand(_ argv: [String]) -> String {
         argv.map { word in
-            word.contains(where: \.isWhitespace) ? "\"\(word)\"" : word
+            guard word.isEmpty || word.contains(where: { $0.isWhitespace || "\"'\\$`".contains($0) }) else { return word }
+            return "\"" + word.replacing(/["\\$`]/) { "\\\($0.output)" } + "\""
         }.joined(separator: " ")
+    }
+
+    /// Named after its image, so a container doesn’t show up as a random identifier.
+    nonisolated static func suggestedName(forImage image: String, existing: Set<String>) -> String {
+        let last = ImageName.repository(image).split(separator: "/").last.map(String.init) ?? ""
+        let name = last.replacing(/[^A-Za-z0-9_.-]/, with: "-")
+        guard !name.isEmpty else { return nextFreeName(from: "container", existing: existing) }
+        return existing.contains(name) ? nextFreeName(from: name, existing: existing) : name
     }
 
     nonisolated static func nextFreeName(from base: String, existing: Set<String>) -> String {

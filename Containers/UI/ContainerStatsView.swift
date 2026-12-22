@@ -11,8 +11,8 @@ struct ContainerStatsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                chart("CPU", unit: "%") { $0.cpuPercent }
-                chart("Memory", unit: "MB") { Double($0.memoryBytes) / 1_000_000 }
+                chart("CPU", axisLabel: { ($0 / 100).formatted(.percent) }, minimumScale: 5, current: points.last.map { ($0.cpuPercent / 100).formatted(.percent.precision(.fractionLength(1))) }) { $0.cpuPercent }
+                chart("Memory", axisLabel: { "\($0.formatted()) MB" }, minimumScale: 50, current: memoryText) { Double($0.memoryBytes) / 1_048_576 }
                 if let latest {
                     summary(latest)
                 }
@@ -21,52 +21,78 @@ struct ContainerStatsView: View {
         }
     }
 
-    private func chart(_ title: LocalizedStringKey, unit: String, value: @escaping (StatsPoint) -> Double) -> some View {
+    private func chart(_ title: LocalizedStringKey, axisLabel: @escaping (Double) -> String, minimumScale: Double, current: String?, value: @escaping (StatsPoint) -> Double) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.headline)
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(.headline)
+                Spacer()
+                Text(current ?? "")
+                    .font(.title3.monospacedDigit().weight(.medium))
+                    .contentTransition(.numericText())
+                    .appAnimation(current)
+            }
+            .accessibilityElement(children: .combine)
             Chart(points) { point in
-                AreaMark(x: .value("Time", point.time), y: .value(unit, value(point)))
+                AreaMark(x: .value("Time", point.time), y: .value(title, value(point)))
                     .foregroundStyle(.tint.opacity(0.2))
-                LineMark(x: .value("Time", point.time), y: .value(unit, value(point)))
+                    .interpolationMethod(.monotone)
+                    .accessibilityHidden(true)
+                LineMark(x: .value("Time", point.time), y: .value(title, value(point)))
                     .foregroundStyle(.tint)
                     .interpolationMethod(.monotone)
             }
+            // Without a floor, the noise of an idle container fills the chart and looks alarming.
+            .chartYScale(domain: 0...max(minimumScale, (points.map(value).max() ?? 0) * 1.15))
             .chartXAxis(.hidden)
+            .chartYAxis {
+                AxisMarks { mark in
+                    AxisGridLine()
+                    AxisValueLabel { if let number = mark.as(Double.self) { Text(verbatim: axisLabel(number)) } }
+                }
+            }
+            .accessibilityLabel(title)
             .frame(height: 140)
             .overlay {
-                if points.isEmpty {
-                    ContentUnavailableView {
-                        Label("No Live Stats", systemImage: "chart.xyaxis.line")
-                    } description: {
-                        Text("Stats appear while the container is running.")
-                    }
-                }
+                if points.isEmpty { ProgressView().controlSize(.small) }
             }
         }
     }
 
     @ViewBuilder
     private func summary(_ sample: ContainerStatsSample) -> some View {
-        Grid(alignment: .leading, horizontalSpacing: 28, verticalSpacing: 8) {
-            GridRow {
-                tile("Memory", Int64(sample.memoryUsageBytes), style: .memory)
-                tile("Limit", Int64(sample.memoryLimitBytes), style: .memory)
+        GroupBox {
+            VStack(spacing: 8) {
+                tile("Received over the Network", sample.networkRxBytes, style: .file)
+                Divider()
+                tile("Sent over the Network", sample.networkTxBytes, style: .file)
+                Divider()
+                tile("Read from Disk", sample.blockReadBytes, style: .file)
+                Divider()
+                tile("Written to Disk", sample.blockWriteBytes, style: .file)
+                Divider()
+                fact("Processes", sample.numProcesses?.formatted())
             }
-            GridRow {
-                tile("Net RX", Int64(sample.networkRxBytes), style: .file)
-                tile("Net TX", Int64(sample.networkTxBytes), style: .file)
-            }
-            GridRow {
-                LabeledContent("Processes", value: sample.numProcesses.formatted())
-                tile("Block read", Int64(sample.blockReadBytes), style: .file)
-            }
+            .padding(6)
         }
     }
 
-    private func tile(_ title: LocalizedStringKey, _ bytes: Int64, style: ByteCountFormatStyle.Style) -> some View {
-        LabeledContent(title) {
-            Text(bytes, format: .byteCount(style: style))
-                .monospacedDigit()
+    private var memoryText: String? {
+        guard let used = points.last?.memoryBytes else { return nil }
+        let style = ByteCountFormatStyle(style: .memory)
+        guard let limit = latest?.memoryLimitBytes else { return style.format(Int64(used)) }
+        return String(localized: "\(style.format(Int64(used))) of \(style.format(Int64(limit)))")
+    }
+
+    private func tile(_ title: LocalizedStringKey, _ bytes: Int?, style: ByteCountFormatStyle.Style) -> some View {
+        fact(title, bytes.map { ByteCountFormatStyle(style: style, spellsOutZero: false).format(Int64($0)) })
+    }
+
+    private func fact(_ title: LocalizedStringKey, _ value: String?) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value ?? "—").monospacedDigit().foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .combine)
     }
 }

@@ -6,7 +6,7 @@ import Observation
 final class ContainerInstaller {
     /// The `container` release this build of Container Desktop targets. Kept in lockstep with the app's
     /// marketing version so a given app release clearly pairs with a specific runtime release.
-    nonisolated static let requiredVersion = "1.0.0"
+    nonisolated static let requiredVersion = "1.8.0"
 
     enum Phase: Equatable {
         case idle
@@ -117,12 +117,27 @@ final class ContainerInstaller {
             }
 
             phase = .installing
-            // Re-verify immediately before the privileged install to close the verify→install window.
-            guard try await Self.verifyAppleSignature(downloaded) else {
-                phase = .failed(String(localized: "The installer changed after verification and wasn’t installed."))
-                return
+            // Replacing the binaries under a live daemon leaves the old apiserver serving the new CLI.
+            await system.refresh()
+            var stoppedForUpdate = false
+            if case .running = system.state {
+                try await system.stop()
+                if case .running = system.state {
+                    phase = .failed(String(localized: "The container system didn’t stop, so the update wasn’t installed."))
+                    return
+                }
+                stoppedForUpdate = true
             }
-            try await PrivilegedRunner.runCommand(["/usr/sbin/installer", "-pkg", downloaded.path, "-target", "/"])
+            do {
+                // Re-verify immediately before the privileged install to close the verify→install window.
+                guard try await Self.verifyAppleSignature(downloaded) else {
+                    throw InstallerError.changedAfterVerification
+                }
+                try await PrivilegedRunner.runCommand(["/usr/sbin/installer", "-pkg", downloaded.path, "-target", "/"])
+            } catch {
+                if stoppedForUpdate { try? await system.start() }
+                throw error
+            }
 
             await system.refresh()
             // A fresh install leaves the apiserver daemon stopped; start it so the app lands on
@@ -133,6 +148,8 @@ final class ContainerInstaller {
             phase = .finished
         } catch is CancellationError {
             phase = .idle
+        } catch is DecodingError {
+            phase = .failed(String(localized: "GitHub isn’t answering right now, so the installer can’t be downloaded. Try again later."))
         } catch {
             phase = .failed((error as? RuntimeError)?.localizedMessage ?? error.localizedDescription)
         }
@@ -196,10 +213,19 @@ final class ContainerInstaller {
     }
 }
 
-private nonisolated enum InstallerError: Error {
+private nonisolated enum InstallerError: LocalizedError {
     case invalidEndpoint
     case noSignedPackage
     case untrustedSource
+    case changedAfterVerification
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidEndpoint, .untrustedSource: String(localized: "The download address isn’t Apple’s, so nothing was installed.")
+        case .noSignedPackage: String(localized: "Apple’s newest release has no installer yet. Try again later.")
+        case .changedAfterVerification: String(localized: "The installer changed after verification and wasn’t installed.")
+        }
+    }
 }
 
 nonisolated struct GitHubRelease: Decodable {

@@ -1,56 +1,175 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    " with exit code %lld" : {
+
+    },
+    "–" : {
+
+    },
     "— %@" : {
 
     },
     "— log stream ended" : {
 
     },
-    "“%@” — requires administrator authorization." : {
+    "“%@” depends on “%@”, which isn’t in this file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” depends on “%2$@”, which isn’t in this file."
+          }
+        }
+      }
+    },
+    "“%@” doesn’t exist on %@, or it’s private. Check the name, or sign in under Registries." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” doesn’t exist on %2$@, or it’s private. Check the name, or sign in under Registries."
+          }
+        }
+      }
+    },
+    "“%@” has no equivalent in Apple’s runtime and is left out." : {
 
     },
-    "“%@” Didn’t Respond" : {
+    "“%@” has no version “%@” on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” has no version “%2$@” on %3$@."
+          }
+        }
+      }
+    },
+    "“%@” is being restarted" : {
 
     },
     "“%@” Is in Use" : {
 
     },
+    "“%@” is relative to the folder the command was written for. Replace it with a full path." : {
+
+    },
     "“%@” Is Still Running" : {
 
     },
-    "“%@” isn’t running anymore." : {
+    "“%@” is too large to show here. Save it to your Mac instead." : {
+
+    },
+    "“%@” is using this volume. Only one running container can." : {
+
+    },
+    "“%@” isn’t a restart policy, so the container isn’t restarted." : {
+
+    },
+    "“%@” Isn’t Answering" : {
+
+    },
+    "“%@” needs the environment file %@, which can’t be read." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” needs the environment file %2$@, which can’t be read."
+          }
+        }
+      }
+    },
+    "“%@” stopped" : {
+
+    },
+    "“%@” uses a mount type that isn’t available, so it’s left out." : {
+
+    },
+    "“%@” uses the network “%@”, which isn’t listed under networks." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” uses the network “%2$@”, which isn’t listed under networks."
+          }
+        }
+      }
+    },
+    "“%@” uses the volume “%@”, which isn’t listed under volumes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” uses the volume “%2$@”, which isn’t listed under volumes."
+          }
+        }
+      }
+    },
+    "“%@” was deleted." : {
+
+    },
+    "“${%@}” isn’t a valid variable." : {
 
     },
     "/app" : {
 
     },
-    "/etc/hosts" : {
-
-    },
-    "/path/to/context" : {
+    "/data" : {
 
     },
     "/tmp/cache" : {
 
     },
-    "/Users/…" : {
+    "%@" : {
 
     },
     "%@ — Logs" : {
 
     },
-    "%@ %@ attached to it. Delete %@, then delete the network." : {
+    "%@ · %lld services running" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ %2$@ attached to it. Delete %3$@, then delete the network."
+            "value" : "%1$@ · %2$lld services running"
           }
         }
       }
     },
+    "%@ · 1 service running" : {
+
+    },
+    "%@ %@ attached to it. Delete %@ first, then the network." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ attached to it. Delete %3$@ first, then the network."
+          }
+        }
+      }
+    },
+    "%@ %@ it. Delete %@ first, then the volume." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@ it. Delete %3$@ first, then the volume."
+          }
+        }
+      }
+    },
+    "%@ already has items with the same name. Replaced files can’t be brought back." : {
+
+    },
     "%@ are still used by containers." : {
+
+    },
+    "%@ can’t be reached. Check the name and your internet connection." : {
+
+    },
+    "%@ can’t be read. Make sure it still exists." : {
 
     },
     "%@ CPU · %@" : {
@@ -63,24 +182,84 @@
         }
       }
     },
-    "%@ is no longer running." : {
+    "%@ downloads" : {
+
+    },
+    "%@ GB" : {
+
+    },
+    "%@ includes itself." : {
 
     },
     "%@ is still used by a container." : {
 
     },
-    "%@ platforms" : {
+    "%@ is using this volume. Stop it first if it’s a database, so the copy is complete." : {
 
     },
-    "%lld migrated · %lld failed" : {
+    "%@ isn’t a Compose file: it has no services section." : {
+
+    },
+    "%@ isn’t being used" : {
+
+    },
+    "%@ MB" : {
+
+    },
+    "%@ of %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld migrated · %2$lld failed"
+            "value" : "%1$@ of %2$@"
           }
         }
       }
+    },
+    "%@ share this volume, but only one running container can use a volume at a time. Share a folder instead, such as ./%@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ share this volume, but only one running container can use a volume at a time. Share a folder instead, such as ./%2$@."
+          }
+        }
+      }
+    },
+    "%@ works best with a few settings." : {
+
+    },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, built-in" : {
+
+    },
+    "%@, line %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, line %2$lld: %3$@"
+          }
+        }
+      }
+    },
+    "%lld containers" : {
+
+    },
+    "%lld failed" : {
+
+    },
+    "%lld migrated" : {
+
     },
     "%lld of %lld" : {
       "localizations" : {
@@ -98,6 +277,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld of %2$lld migrated"
+          }
+        }
+      }
+    },
+    "%lld of %lld ready" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld ready"
           }
         }
       }
@@ -125,25 +314,56 @@
     "%lld of 1 service running" : {
 
     },
+    "%lld ready · %lld failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld ready · %2$lld failed"
+          }
+        }
+      }
+    },
+    "%lld running" : {
+
+    },
+    "%lld selected" : {
+
+    },
     "%lld Selected" : {
+
+    },
+    "%lld services" : {
+
+    },
+    "%lld skipped" : {
 
     },
     "%lld stacks" : {
 
     },
-    "⌘1 through ⌘9 jump between areas. ⌘N is each area’s primary action — Run Container, Launch Stack, Pull an image, Create, or Log In — and ⇧⌘N launches a stack from Containers. ⌘R refreshes, ⌥⌘I toggles the inspector, and ⌘⌫ deletes the selection after a confirmation. In logs, ⌘F searches, ⌘G and ⇧⌘G step through matches, and ⇧⌘L opens a stack’s logs in their own window. ⌘, opens Settings and ⌘? opens this Help." : {
+    "⌘-click adds an item and ⇧-click extends the range. Right-click to act on all of them; the menu shows only what fits the selection." : {
+
+    },
+    "⌘F searches, ⌘G and ⇧⌘G step through the matches, and ⇧⌘L opens a stack’s logs in their own window." : {
+
+    },
+    "⌘K goes to any container, stack, image, volume, or network by name. ⌘1 to ⌘9 and ⌘0 switch areas. ⌘N creates in the current area, ⇧⌘N launches a stack, ⌘R refreshes, ⌘F searches, ⌥⌘I shows or hides the inspector, and ⌘⌫ deletes the selection after asking. The Actions menu has everything the selection can do." : {
+
+    },
+    "1 container" : {
+
+    },
+    "1 service" : {
 
     },
     "1 stack" : {
 
     },
-    "10.10.0.0/24 (optional)" : {
+    "80" : {
 
     },
-    "127.0.0.1 (optional)" : {
-
-    },
-    "8080:80" : {
+    "8080" : {
 
     },
     "A container has to stop before it can be deleted." : {
@@ -152,13 +372,25 @@
     "A container is attached to this network. Delete that container, then delete the network." : {
 
     },
-    "A container is using this volume. Stop that container, then delete the volume." : {
+    "A container is using this volume. Delete that container, then delete the volume." : {
 
     },
     "A container named “%@” already exists here." : {
 
     },
-    "A container’s Docker original is stopped only after its copy here starts successfully, and it is never deleted — if starting fails, the original is started again automatically. Docker must be running during the migration so its data can be read." : {
+    "A container needs at least 200 MB, so %@ is raised." : {
+
+    },
+    "A container stops unexpectedly" : {
+
+    },
+    "A list has to start on its own line." : {
+
+    },
+    "A list or mapping isn’t closed." : {
+
+    },
+    "A machine is a complete Linux system that keeps its state, with your home folder available inside. Use one as a Linux workstation. Containers don’t run in machines; each has its own lightweight virtual machine." : {
 
     },
     "A Port Is Already in Use" : {
@@ -167,31 +399,55 @@
     "A published port is already in use — stop whatever is using it (for example, the same stack running in Docker) and try again." : {
 
     },
-    "A stack is a whole app — several containers described by one compose file, managed together. The Stacks area lists each one with its services, live CPU and memory, and a single badge for the whole stack. Start, stop, or restart everything at once, or drill into a single service." : {
+    "A quoted value isn’t closed." : {
+
+    },
+    "A stack is a whole app: several containers described by one Compose file. Start, stop, or restart everything at once, or work with a single service." : {
+
+    },
+    "A stack remembers its Compose file, so Relaunch Stack reads the file again and replaces each service once its new image is ready. Deleting a stack keeps its volumes unless you choose Delete Stack and Volumes." : {
+
+    },
+    "A stopped cluster can’t be started again. Delete it and create a new one." : {
+
+    },
+    "A volume named “%@” already exists here, and its data stays untouched. Delete it first if you want Docker’s data instead." : {
 
     },
     "About Container Desktop" : {
 
     },
-    "Acting on a whole stack" : {
+    "Actions" : {
 
     },
     "Add" : {
 
     },
-    "Add Build Arg" : {
+    "Add a domain in System to reach containers at name.domain from your Mac. macOS asks for an administrator, because this changes how your Mac looks up names. Then choose the domain in the Run sheet." : {
 
     },
-    "Add DNS Domain" : {
+    "Add Argument" : {
 
     },
-    "Add Domain…" : {
+    "Add Files…" : {
+
+    },
+    "Add Host" : {
 
     },
     "Add Label" : {
 
     },
+    "Add Limit" : {
+
+    },
+    "Add Local Domain" : {
+
+    },
     "Add Port" : {
+
+    },
+    "Add Secret" : {
 
     },
     "Add tmpfs Path" : {
@@ -200,10 +456,22 @@
     "Add Variable" : {
 
     },
-    "Add Volume" : {
+    "Add Volume or Folder" : {
+
+    },
+    "Add…" : {
+
+    },
+    "Added capabilities" : {
+
+    },
+    "Adding up…" : {
 
     },
     "Adding…" : {
+
+    },
+    "Addresses are assigned by the runtime. Use the service name instead of a fixed address." : {
 
     },
     "Addressing" : {
@@ -212,49 +480,82 @@
     "Advanced" : {
 
     },
-    "All %lld migrated" : {
+    "All Platforms" : {
 
     },
-    "All running containers will be stopped." : {
-
-    },
-    "Allocated" : {
+    "All running containers stop with it." : {
 
     },
     "alpine:3.22" : {
 
     },
-    "alpine:latest" : {
-
-    },
     "Already migrated" : {
 
     },
-    "apiserver" : {
+    "Always" : {
 
     },
-    "App update is available" : {
+    "An original is stopped just before its data is copied, so nothing is lost in between, and it’s never deleted. If the copy doesn’t start, the original runs again." : {
 
     },
-    "App updates install themselves" : {
+    "An update is available" : {
+
+    },
+    "Another container is already named “%@”. Delete it, or change container_name in the Compose file." : {
+
+    },
+    "Another domain" : {
 
     },
     "Appearance" : {
 
     },
+    "Apple Silicon" : {
+
+    },
     "Apple Silicon (arm64)" : {
 
     },
-    "Apple’s runtime has no restart policies and doesn’t share Docker’s custom networks, so those are dropped — each migrated container lists exactly what changed. Compose project labels carry over, so your stacks stay grouped." : {
+    "Apple’s newest release has no installer yet. Try again later." : {
 
     },
-    "Arguments" : {
+    "Apple’s runtime has no equivalent, so this setting has no effect." : {
 
     },
-    "Attached to the default network — Docker’s “%@” network doesn’t carry over." : {
+    "Argument" : {
+
+    },
+    "at most" : {
 
     },
     "Authorization was cancelled." : {
+
+    },
+    "Automatic" : {
+
+    },
+    "Available to RUN --mount=type=secret and never stored in the image" : {
+
+    },
+    "Back to Search" : {
+
+    },
+    "Back Up saves a volume to a file, and Restore a Backup, in the More menu, turns that file into a volume again. Duplicate makes a copy to experiment with. Deleting a volume deletes its data, which can’t be undone." : {
+
+    },
+    "Back Up…" : {
+
+    },
+    "Backing up" : {
+
+    },
+    "Backing up %@…" : {
+
+    },
+    "Behavior" : {
+
+    },
+    "Best for This Mac" : {
 
     },
     "Bind mount to %@ was skipped — %@ doesn’t exist on this Mac." : {
@@ -267,19 +568,25 @@
         }
       }
     },
-    "Block read" : {
+    "Both" : {
 
     },
-    "Boot" : {
-
-    },
-    "Browse…" : {
+    "Browse Files" : {
 
     },
     "Build" : {
 
     },
-    "Build args" : {
+    "Build an image" : {
+
+    },
+    "Build an image from a Dockerfile, push it to a registry, or export it to a file. Building starts the builder when it’s needed." : {
+
+    },
+    "Build an Image…" : {
+
+    },
+    "Build cache" : {
 
     },
     "Build Image" : {
@@ -288,25 +595,67 @@
     "Build Image…" : {
 
     },
+    "Build shortcuts that start, stop, restart, or list containers, or that start and stop the container system." : {
+
+    },
+    "Build without the cache" : {
+
+    },
+    "Build…" : {
+
+    },
     "Builder" : {
 
     },
-    "Building image…" : {
+    "Building" : {
 
     },
-    "Building…" : {
+    "Building and sharing" : {
 
     },
-    "Builds locally" : {
+    "Built %@" : {
+
+    },
+    "Built on this Mac" : {
 
     },
     "Built-in" : {
+
+    },
+    "Can grow to" : {
 
     },
     "Cancel" : {
 
     },
     "Cancelled" : {
+
+    },
+    "Catches email while you develop" : {
+
+    },
+    "Change…" : {
+
+    },
+    "Changed" : {
+
+    },
+    "Changed since the container was created" : {
+
+    },
+    "Changes apply once you stop and start the machine." : {
+
+    },
+    "Changes apply when the machine starts." : {
+
+    },
+    "Check every (seconds)" : {
+
+    },
+    "Check for a Newer Build" : {
+
+    },
+    "Check for newer base images" : {
 
     },
     "Check for Updates" : {
@@ -318,31 +667,67 @@
     "Checking for the latest release…" : {
 
     },
-    "Checking the builder…" : {
-
-    },
     "Checking…" : {
 
     },
-    "Choose a DNS domain in the Run sheet to give a container a hostname. Its inspector then shows a copyable hostname you can open directly in the browser." : {
+    "Choose" : {
 
     },
-    "Choose a docker-compose.yml file" : {
+    "Choose a Compose file, such as compose.yaml" : {
+
+    },
+    "Choose a domain such as “test” when you run a container named web, and it opens at web.test on this Mac." : {
+
+    },
+    "Choose a folder to share with the container" : {
+
+    },
+    "Choose a volume backup — a tar archive, compressed or not" : {
+
+    },
+    "Choose both in the Run sheet, or set them in a Compose file. Apple’s runtime has neither, so Container Desktop does the work: it restarts and checks containers while the app is open, including when only the menu bar item is showing." : {
+
+    },
+    "Choose Folder…" : {
+
+    },
+    "Choose the folder with your Dockerfile" : {
+
+    },
+    "Choose what to delete" : {
+
+    },
+    "Choose Your Project" : {
 
     },
     "Choose…" : {
 
     },
+    "Chosen for you" : {
+
+    },
     "Clear" : {
 
     },
-    "CLI version" : {
+    "Clear Search" : {
 
     },
-    "Click + in Stacks (or ⌘N there) and pick a docker-compose.yml. Container Desktop creates the named volumes and a project network, builds services that declare build: — starting the builder automatically when needed — and starts everything in dependency order with live progress." : {
+    "Clear the build cache?" : {
 
     },
-    "Click the + (Run Container) button to choose an image and set ports, environment variables, volumes, and resources. Give it a Project name to group it with related containers." : {
+    "Clear…" : {
+
+    },
+    "Clearing…" : {
+
+    },
+    "Click + and choose Run Container, or press ⌘N. Enter an image name, or paste a whole docker run command and the sheet fills itself in. For well-known images such as postgres, Fill In adds the port, a volume, and a password. If a port is taken, the sheet offers a free one." : {
+
+    },
+    "Click + in Stacks, press ⇧⌘N, or drop a Compose file on the Stacks list. Container Desktop creates the volumes and networks, downloads or builds the images with progress for each service, and starts everything in dependency order. Cancel stops at once and leaves what’s already running alone." : {
+
+    },
+    "Click Download Image to browse popular images or search Docker Hub. Get downloads an image, and the same button then says Run. Open an image to see its size, when it was updated, and its other versions. Downloads continue when you close the sheet." : {
 
     },
     "Close" : {
@@ -354,16 +739,25 @@
     "Command" : {
 
     },
+    "Commands in Terminal use it when they don’t name a machine" : {
+
+    },
+    "Compose file" : {
+
+    },
     "Compose File" : {
 
     },
     "Compose Files" : {
 
     },
-    "container CLI not found" : {
+    "Connect" : {
 
     },
-    "Container daemon stopped" : {
+    "Connecting…" : {
+
+    },
+    "Container" : {
 
     },
     "Container Desktop" : {
@@ -372,55 +766,76 @@
     "Container Desktop %@ is available to download." : {
 
     },
-    "Container Desktop can notify you when a container exits unexpectedly or when the system stops. Turn these on or off in Settings → Notifications." : {
-
-    },
-    "Container Desktop checks for its own updates daily, downloads them in the background, and verifies the developer signature before anything is installed. When one is ready, “Restart to Update” appears in the menu bar and in Settings → Updates — the app never restarts on its own. Automatic downloads and update notifications can be turned off in Settings." : {
+    "Container Desktop can tell you when a container exits unexpectedly or the system stops. Choose which in Settings → Notifications." : {
 
     },
     "Container Desktop Help" : {
 
     },
-    "Container Desktop is a native macOS interface for Apple’s container runtime. It manages containers, images, networks, volumes, and virtual machines by driving the container command-line tool, so anything you do here matches what the tool does in Terminal." : {
+    "Container Desktop is a native Mac app for Apple’s container runtime. It drives the container command-line tool, so everything you do here matches what the tool does in Terminal." : {
 
     },
     "Container Desktop is up to date." : {
 
     },
-    "Container Desktop’s version tracks the container runtime release it’s built for. System → Software Update shows the latest release from Apple and installs verified updates after an administrator prompt — Container Desktop only accepts packages signed and notarized by Apple." : {
+    "Container Desktop needs Apple’s container tool." : {
 
     },
-    "Container exited" : {
+    "Container Desktop, %lld containers running" : {
 
     },
-    "Container exits unexpectedly" : {
+    "Container Desktop, 1 container running" : {
 
     },
-    "Container hostnames" : {
+    "Container Desktop, container system stopped" : {
+
+    },
+    "Container Not Found" : {
 
     },
     "Container Not Running" : {
 
     },
-    "Container Path" : {
+    "Container paths start with /." : {
 
     },
-    "Container paths start with /." : {
+    "Container System" : {
+
+    },
+    "Container system stopped" : {
 
     },
     "Containers" : {
 
     },
-    "Containers are grouped by their Compose project in the Containers area too. Each group header shows the combined CPU and memory of its running services, and group Start All/Stop All buttons." : {
+    "Containers can no longer be opened under “%@”. macOS asks for your password." : {
 
     },
-    "Containers are grouped by their Compose project. Each group header has Start All and Stop All, so an entire stack goes up or down without selecting its containers one by one." : {
+    "Containers can’t share another container’s network. The stack’s network is used." : {
 
     },
-    "Containers run under a background system service that keeps them alive even when this app is closed. Use “Start Container System” on the start screen, or Start from the menu bar, to bring it up." : {
+    "Containers can’t share the Mac’s network. Publish the ports you need, and reach the Mac at host.docker.internal." : {
 
     },
-    "Context directory" : {
+    "Containers reach each other and this Mac, but not the internet" : {
+
+    },
+    "Containers run in separate virtual machines and can’t share this with each other or the Mac." : {
+
+    },
+    "Containers run under a background service that keeps them alive when this app is closed. Container Desktop starts it when the app opens; turn that off in Settings → General. The foot of the sidebar always shows whether the system is running, with its CPU and memory. Click it to open System." : {
+
+    },
+    "Containers stop with the image’s own signal and are ended after five seconds." : {
+
+    },
+    "Containers that restart automatically start with it. Automatic restarts and health checks need Container Desktop to be open; the menu bar is enough." : {
+
+    },
+    "Containers use UTC otherwise, also in their logs. Works if the image knows time zones, as most do" : {
+
+    },
+    "Copied" : {
 
     },
     "Copied volume “%@” (%@)." : {
@@ -433,34 +848,34 @@
         }
       }
     },
-    "Copies the selected containers — images, settings, and volume data — to Apple’s runtime. Their Docker originals are stopped after a successful move, and never deleted." : {
+    "Copies the containers you choose with their images, settings, and volume data. Nothing is ever deleted from Docker." : {
 
     },
     "Copy" : {
 
     },
-    "Copy Address" : {
-
-    },
-    "Copy address for port %@" : {
+    "Copy %@" : {
 
     },
     "Copy All" : {
 
     },
+    "Copy Command" : {
+
+    },
     "Copy Details" : {
 
     },
-    "Copy Files" : {
+    "Copy Files From This Mac…" : {
 
     },
-    "Copy Files…" : {
+    "Copy kubectl Command" : {
 
     },
-    "Copy hostname" : {
+    "Copy Path" : {
 
     },
-    "Copy Hostname" : {
+    "Copy Paths" : {
 
     },
     "Copy Run Command" : {
@@ -470,6 +885,24 @@
 
     },
     "Copying…" : {
+
+    },
+    "core" : {
+
+    },
+    "cores" : {
+
+    },
+    "Couldn’t Back Up the Volume" : {
+
+    },
+    "Couldn’t check for updates. Check your internet connection." : {
+
+    },
+    "Couldn’t Delete All of the Stack" : {
+
+    },
+    "Couldn’t Delete the Cluster" : {
 
     },
     "Couldn’t Delete the Container" : {
@@ -484,10 +917,22 @@
     "Couldn’t Delete the Network" : {
 
     },
+    "Couldn’t Delete the Stopped Containers" : {
+
+    },
+    "Couldn’t Delete the Unused Images" : {
+
+    },
+    "Couldn’t Delete the Unused Networks" : {
+
+    },
+    "Couldn’t Delete the Unused Volumes" : {
+
+    },
     "Couldn’t Delete the Volume" : {
 
     },
-    "Couldn’t Export the Filesystem" : {
+    "Couldn’t Export the Files" : {
 
     },
     "Couldn’t Export the Image" : {
@@ -496,34 +941,34 @@
     "Couldn’t Import the Image" : {
 
     },
-    "Couldn’t Kill the Container" : {
-
-    },
-    "Couldn’t Log Out" : {
+    "Couldn’t Load the Versions" : {
 
     },
     "Couldn’t open the downloaded update." : {
 
     },
+    "Couldn’t Open the Volume" : {
+
+    },
     "Couldn’t prepare the update." : {
 
     },
-    "Couldn’t Prune Images" : {
-
-    },
-    "Couldn’t Prune Networks" : {
-
-    },
-    "Couldn’t Prune Volumes" : {
+    "Couldn’t Read Docker’s Containers" : {
 
     },
     "Couldn’t read Docker’s response." : {
 
     },
-    "Couldn’t Read Registry Logins" : {
+    "Couldn’t Read the Compose File" : {
 
     },
-    "Couldn’t Read the Compose File" : {
+    "Couldn’t Read Your Registries" : {
+
+    },
+    "Couldn’t Reclaim Disk Space" : {
+
+    },
+    "Couldn’t Refresh Clusters" : {
 
     },
     "Couldn’t Refresh Containers" : {
@@ -541,37 +986,67 @@
     "Couldn’t Refresh Volumes" : {
 
     },
-    "Couldn’t Remove Stopped Containers" : {
+    "Couldn’t Restart the Container" : {
 
     },
-    "Couldn’t Restart the Container" : {
+    "Couldn’t Restart the Container System" : {
 
     },
     "Couldn’t Run the Container" : {
 
     },
+    "Couldn’t Search Docker Hub" : {
+
+    },
     "Couldn’t Set the Default Machine" : {
+
+    },
+    "Couldn’t Sign Out" : {
 
     },
     "Couldn’t Start the Container" : {
 
     },
+    "Couldn’t Start the Container System" : {
+
+    },
     "Couldn’t start the container system." : {
+
+    },
+    "Couldn’t Start the Machine" : {
 
     },
     "Couldn’t Stop the Container" : {
 
     },
+    "Couldn’t Stop the Container System" : {
+
+    },
     "Couldn’t Stop the Machine" : {
+
+    },
+    "Couldn’t Update kubectl’s Configuration" : {
 
     },
     "CPU" : {
 
     },
-    "CPUs" : {
+    "CPU and memory for new containers, builds, and machines" : {
+
+    },
+    "CPU per node" : {
 
     },
     "Create" : {
+
+    },
+    "Create a cluster to try your manifests on your Mac. Container Desktop adds it to kubectl, and can share the images on this Mac with it. A cluster can’t be stopped and started again, only deleted." : {
+
+    },
+    "Create Cluster" : {
+
+    },
+    "Create Cluster…" : {
 
     },
     "Create Machine" : {
@@ -586,9 +1061,6 @@
     "Create Network…" : {
 
     },
-    "Create networks to isolate groups of containers so they can reach each other by name. The built-in default network can’t be removed." : {
-
-    },
     "Create Volume" : {
 
     },
@@ -598,16 +1070,19 @@
     "Created" : {
 
     },
-    "Created stopped — stop the Docker original, then start it here." : {
+    "Created %@" : {
 
     },
-    "Created stopped, matching its state in Docker." : {
-
-    },
-    "Creating a local DNS domain requires administrator authorization." : {
+    "Creating a cluster adds it to ~/.kube/config. The first one downloads the Kubernetes node image." : {
 
     },
     "Creating container…" : {
+
+    },
+    "Creating the Cluster…" : {
+
+    },
+    "Creating the Machine…" : {
 
     },
     "Creating…" : {
@@ -616,22 +1091,31 @@
     "Current Version" : {
 
     },
-    "Daemon stopped" : {
-
-    },
-    "Daemon stops" : {
-
-    },
     "Dark" : {
 
     },
-    "default" : {
+    "Dashboards for metrics and logs" : {
+
+    },
+    "Data that changes during the copy, such as a running database, can be incomplete." : {
+
+    },
+    "Database manager" : {
+
+    },
+    "Databases and Caches" : {
+
+    },
+    "Date Created" : {
+
+    },
+    "Date Modified" : {
 
     },
     "Default" : {
 
     },
-    "Default container resources" : {
+    "Default registry" : {
 
     },
     "Defaults" : {
@@ -640,23 +1124,22 @@
     "Delete" : {
 
     },
-    "Delete %lld" : {
+    "Delete “%@”?" : {
 
     },
-    "Delete %lld Container%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Delete %1$lld Container%2$@"
-          }
-        }
-      }
+    "Delete %lld clusters?" : {
+
+    },
+    "Delete %lld Containers" : {
+
     },
     "Delete %lld containers?" : {
 
     },
     "Delete %lld images?" : {
+
+    },
+    "Delete %lld items?" : {
 
     },
     "Delete %lld machines?" : {
@@ -665,70 +1148,155 @@
     "Delete %lld networks?" : {
 
     },
+    "Delete %lld services that are no longer in the file" : {
+
+    },
     "Delete %lld volumes?" : {
 
     },
-    "Delete domain %@" : {
+    "Delete %lld…" : {
+
+    },
+    "Delete 1 Container" : {
+
+    },
+    "Delete 1 service that’s no longer in the file" : {
+
+    },
+    "Delete all stopped containers?" : {
+
+    },
+    "Delete all unused images?" : {
+
+    },
+    "Delete all unused networks?" : {
+
+    },
+    "Delete all unused volumes?" : {
 
     },
     "Delete Domain %@" : {
 
     },
+    "Delete Stack" : {
+
+    },
+    "Delete Stack and Volumes" : {
+
+    },
     "Delete Stack…" : {
+
+    },
+    "Delete Stopped Containers…" : {
+
+    },
+    "Delete the “%@” cluster?" : {
 
     },
     "Delete the “%@” stack?" : {
 
     },
-    "Delete this container?" : {
+    "Delete the container when it stops" : {
 
     },
-    "Delete this DNS domain?" : {
+    "Delete the data in unused volumes?" : {
 
     },
-    "Delete this image?" : {
+    "Delete this local domain?" : {
 
     },
-    "Delete this machine?" : {
+    "Delete Unused Images" : {
 
     },
-    "Delete this network?" : {
+    "Delete Unused Images…" : {
 
     },
-    "Delete this volume?" : {
+    "Delete Unused Networks" : {
+
+    },
+    "Delete Unused Networks…" : {
+
+    },
+    "Delete Unused Volumes" : {
+
+    },
+    "Delete Unused Volumes…" : {
+
+    },
+    "Delete…" : {
+
+    },
+    "Deleted" : {
+
+    },
+    "Deletes everything written inside them, including stopped services of your stacks" : {
+
+    },
+    "Deletes their data for good" : {
+
+    },
+    "Deleting…" : {
 
     },
     "Details" : {
 
     },
+    "Didn’t start — %@ ended with exit code %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Didn’t start — %1$@ ended with exit code %2$lld."
+          }
+        }
+      }
+    },
     "Didn’t start — %@ failed." : {
+
+    },
+    "Didn’t start — %@ isn’t healthy. Check its logs." : {
 
     },
     "Digest" : {
 
     },
-    "Direction" : {
-
-    },
     "Disk" : {
 
     },
-    "Disk usage" : {
+    "Dismiss" : {
 
     },
-    "DNS & Hostnames" : {
+    "DNS & Registries" : {
 
     },
-    "DNS domain" : {
+    "DNS servers" : {
 
     },
-    "Docker has no containers on this Mac." : {
+    "Docker has no containers or volumes on this Mac." : {
+
+    },
+    "Docker has to run while its containers are copied. This list appears as soon as it’s ready." : {
+
+    },
+    "Docker Hub" : {
+
+    },
+    "Docker Hub and GitHub want an access token here instead of your password." : {
+
+    },
+    "Docker Hub doesn’t have this image." : {
+
+    },
+    "Docker Hub is getting too many requests from your network. Try again in a few minutes." : {
+
+    },
+    "Docker Hub isn’t answering right now. Try again later." : {
+
+    },
+    "Docker Hub needs your account in the name, like you/%@. Close this, choose Tag… for the image, and push the new name." : {
 
     },
     "Docker is installed but not running — start Docker Desktop, then try again." : {
-
-    },
-    "Docker is installed but not running. Start Docker Desktop so its containers can be read, then try again." : {
 
     },
     "Docker Isn’t Installed" : {
@@ -737,16 +1305,43 @@
     "Docker isn’t installed." : {
 
     },
+    "Docker Isn’t Running" : {
+
+    },
     "docker.io" : {
 
     },
     "Dockerfile" : {
 
     },
+    "Document database" : {
+
+    },
     "Domain" : {
 
     },
+    "Don’t Save" : {
+
+    },
     "Done" : {
+
+    },
+    "Download" : {
+
+    },
+    "Download Again" : {
+
+    },
+    "Download an Image…" : {
+
+    },
+    "Download Image" : {
+
+    },
+    "Download Image…" : {
+
+    },
+    "Download newer images" : {
 
     },
     "Download Update" : {
@@ -755,19 +1350,46 @@
     "Download updates automatically" : {
 
     },
+    "Downloaded" : {
+
+    },
+    "Downloading" : {
+
+    },
     "Downloading container… %@%%" : {
 
     },
     "Downloading update…" : {
 
     },
+    "Downloading… %@" : {
+
+    },
     "Downloading… %@%%" : {
 
     },
-    "Driver" : {
+    "Downloads" : {
 
     },
-    "Duplicate and copy as a command" : {
+    "Downloads this version again if it changed" : {
+
+    },
+    "Drop files here to copy them in." : {
+
+    },
+    "Drop the folder with your Dockerfile here." : {
+
+    },
+    "Dropped capabilities" : {
+
+    },
+    "Duplicate opens the Run sheet with a container’s settings filled in. Copy Run Command puts the full command on the clipboard. Save as Image keeps the current state of a container as a new image." : {
+
+    },
+    "Duplicate Volume" : {
+
+    },
+    "Duplicate, copy, and save" : {
 
     },
     "Duplicate…" : {
@@ -776,34 +1398,62 @@
     "e.g. /bin/sh" : {
 
     },
-    "e.g. 1G" : {
+    "e.g. 1.1.1.1" : {
 
     },
-    "e.g. 2" : {
+    "e.g. 256M" : {
 
     },
-    "e.g. 2G (default: half of system)" : {
+    "e.g. ALL" : {
 
     },
-    "e.g. 4G" : {
+    "e.g. db, cache" : {
 
     },
-    "e.g. 10G (optional)" : {
+    "e.g. NET_ADMIN" : {
 
     },
-    "e.g. 512M, 1G" : {
+    "Each container already runs in its own virtual machine. It gets every capability, but no access to Mac devices." : {
 
     },
-    "Each image shows its size and an “In Use” badge when a container references it. The inspector’s History section lists the build steps. Prune, in the More (⋯) menu, removes every image no container uses." : {
+    "Each container is its own small virtual machine. There is no Docker socket, no sharing the Mac’s network or another container’s, no GPUs or Mac devices, and one container per service. The launch sheet lists every setting it can’t apply before anything starts." : {
 
     },
-    "Edit Settings…" : {
+    "Each one stops before its data is copied. If anything goes wrong, it runs in Docker again." : {
 
+    },
+    "Each row has a Start or Stop button. Right-click for everything else, and select several containers to act on them together. Quitting Container Desktop doesn’t stop your containers." : {
+
+    },
+    "Each row shows which container uses the image. Delete Unused Images, in the More menu, deletes the rest. System → Free Up Space shows what images, containers, and volumes would give back before you decide." : {
+
+    },
+    "Edit %@" : {
+
+    },
+    "Edit…" : {
+
+    },
+    "Empty Folder" : {
+
+    },
+    "Ended with exit code %lld. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ended with exit code %1$lld. %2$@"
+          }
+        }
+      }
     },
     "Enter a valid domain — letters, numbers, dots, and hyphens only." : {
 
     },
     "Enter a valid IP address." : {
+
+    },
+    "Enter the path in the container, or remove the row." : {
 
     },
     "Entrypoint" : {
@@ -812,22 +1462,52 @@
     "Environment" : {
 
     },
-    "Every list — containers, images, networks, volumes, machines, and registry logins — supports multiple selection. Click an item, then ⌘-click to add others or ⇧-click to extend the range, and right-click to apply one action to all of them. The menu only shows actions that fit the selection, so you’ll see Stop only when something selected is running." : {
-
-    },
     "Everything" : {
 
     },
-    "Executable" : {
+    "Everything installed and stored in %@ is deleted for good. Your home folder on this Mac isn’t touched." : {
 
     },
-    "Export Filesystem…" : {
+    "Everything is in use" : {
+
+    },
+    "Everything is running" : {
+
+    },
+    "Everything stored in %@ is deleted for good. To keep a copy, choose Back Up first." : {
+
+    },
+    "Everything written inside %@ is deleted. Volumes keep their data." : {
+
+    },
+    "Everything written inside them is deleted, including stopped services of your stacks. Volumes keep their data." : {
+
+    },
+    "Everywhere" : {
+
+    },
+    "Exact Name" : {
+
+    },
+    "Exit Code" : {
+
+    },
+    "Expected “key: value”." : {
+
+    },
+    "Export Files…" : {
 
     },
     "Export or Clear" : {
 
     },
     "Export…" : {
+
+    },
+    "Exporting %@…" : {
+
+    },
+    "External secrets and configs need Docker Swarm. Use a file instead." : {
 
     },
     "Failed" : {
@@ -837,6 +1517,30 @@
 
     },
     "Fast" : {
+
+    },
+    "Fast shows changes sooner and uses slightly more energy." : {
+
+    },
+    "File" : {
+
+    },
+    "File contents" : {
+
+    },
+    "Files" : {
+
+    },
+    "Fill In" : {
+
+    },
+    "Fill in both ports, or remove the row." : {
+
+    },
+    "Fill in this sheet from a docker run command on the clipboard" : {
+
+    },
+    "Filter" : {
 
     },
     "Filter containers" : {
@@ -857,40 +1561,142 @@
     "Filter stacks" : {
 
     },
+    "Filter versions" : {
+
+    },
     "Filter volumes" : {
 
     },
-    "Final" : {
+    "Find" : {
 
     },
-    "Final logs — output from the container’s last run." : {
+    "Find “%@” on Docker Hub" : {
+
+    },
+    "Find by name" : {
+
+    },
+    "Find…" : {
+
+    },
+    "Finished" : {
+
+    },
+    "Folder on This Mac…" : {
 
     },
     "Follow" : {
 
     },
+    "Follow New Lines" : {
+
+    },
+    "For example to clone private repositories, without copying the keys into the container" : {
+
+    },
+    "For finding out why something went wrong" : {
+
+    },
+    "For steps that use RUN --mount=type=ssh" : {
+
+    },
+    "For your app or database client" : {
+
+    },
+    "Force Stop" : {
+
+    },
     "Format" : {
 
     },
-    "Forward SSH Agent" : {
+    "Free Up Space" : {
 
     },
-    "From Container" : {
+    "Free Up Space…" : {
+
+    },
+    "Freed %@" : {
+
+    },
+    "Freeing up space" : {
+
+    },
+    "Frees %@" : {
+
+    },
+    "Frees the build cache" : {
+
+    },
+    "From" : {
+
+    },
+    "From %@" : {
+
+    },
+    "From a folder with a Dockerfile" : {
+
+    },
+    "From Docker Hub" : {
+
+    },
+    "full speed" : {
 
     },
     "General" : {
 
     },
+    "Get" : {
+
+    },
+    "Get %@" : {
+
+    },
+    "Get Containers" : {
+
+    },
+    "Getting ready to build…" : {
+
+    },
     "Getting Started" : {
 
     },
-    "Grouping and totals" : {
+    "GitHub isn’t answering right now, so the installer can’t be downloaded. Try again later." : {
+
+    },
+    "Give this variable a name, or remove it." : {
+
+    },
+    "Go To" : {
+
+    },
+    "Go to a container, stack, image, volume, or network" : {
+
+    },
+    "Go To…" : {
+
+    },
+    "Groups containers in the list" : {
+
+    },
+    "Half of this Mac’s" : {
+
+    },
+    "Health check" : {
+
+    },
+    "Health checks built into an image can’t be read. Add a test to the Compose file." : {
 
     },
     "Help" : {
 
     },
     "Hidden" : {
+
+    },
+    "Hide" : {
+
+    },
+    "Hide %@" : {
 
     },
     "Hide %@ (⌥-click to show only %@)" : {
@@ -909,55 +1715,70 @@
     "History" : {
 
     },
-    "Home mount" : {
+    "Home folder" : {
 
     },
-    "Host-only (internal)" : {
+    "If the container tool isn’t installed, the start screen downloads Apple’s official, signed release and installs it after one administrator prompt. You can also install it yourself from github.com/apple/container." : {
 
     },
-    "Hostname" : {
-
-    },
-    "How much history to load" : {
-
-    },
-    "How often Container Desktop refreshes from the container system. Faster refresh shows changes sooner and uses slightly more energy." : {
-
-    },
-    "ID" : {
-
-    },
-    "If Docker is installed, “Migrate from Docker” appears in the Containers toolbar. It lists every Docker container grouped by Compose project — running ones preselected — and moves the ones you choose: the image, the settings, and the data in named volumes all come along." : {
-
-    },
-    "If the container tool isn’t installed, the start screen offers to download and install Apple’s official, signed release for you, with a single administrator prompt. You can also install it yourself from github.com/apple/container." : {
+    "If the original deletes itself when it stops, turn that on here again." : {
 
     },
     "Image" : {
 
     },
-    "Image reference" : {
+    "Image Builds" : {
 
     },
-    "Image was already present." : {
+    "Image name" : {
 
     },
-    "Image was pulled from its registry." : {
+    "Image Name" : {
 
     },
     "Images" : {
 
     },
-    "Import Image" : {
+    "Images and builds, ports, volumes and bind mounts, networks and aliases, environment and env_file, variables with a .env file, profiles, extends, include, override files, depends_on with conditions, health checks, restart policies, file-based secrets and configs, and CPU and memory limits." : {
 
     },
-    "Import Image…" : {
+    "Images from this registry can’t be listed. This exact version will be downloaded." : {
 
     },
-    "In System, create a local DNS domain. This needs administrator approval because it changes how your Mac resolves names. Containers started with that domain become reachable at <name>.<domain>." : {
+    "Images no container uses. Ones you built or saved on this Mac can’t be downloaded again" : {
 
     },
-    "In Use" : {
+    "Images on This Mac" : {
+
+    },
+    "Images you built or saved on this Mac can’t be downloaded again." : {
+
+    },
+    "Import from File…" : {
+
+    },
+    "Importing %@…" : {
+
+    },
+    "In Containers, click + and choose Migrate from Docker. Pick the containers you want: images, settings, restart policies, and the data in named volumes come along, and Compose projects stay grouped. Volumes that no container uses can come along too. Docker needs to be running so its data can be read." : {
+
+    },
+    "In memory" : {
+
+    },
+    "In the container" : {
+
+    },
+    "in total" : {
+
+    },
+    "In-memory cache" : {
+
+    },
+    "In-memory cache and data store" : {
+
+    },
+    "Include the “%@” profile" : {
 
     },
     "Install Apple’s container command-line tool to manage containers, images, and volumes from here." : {
@@ -967,6 +1788,9 @@
 
     },
     "Install Manually" : {
+
+    },
+    "Install…" : {
 
     },
     "Installed" : {
@@ -981,13 +1805,22 @@
     "Installing…" : {
 
     },
+    "Intel" : {
+
+    },
     "Intel (amd64)" : {
 
     },
-    "IP" : {
+    "Intel only" : {
 
     },
-    "IP Address" : {
+    "Internet access" : {
+
+    },
+    "Invalid escape in a quoted value." : {
+
+    },
+    "IP address" : {
 
     },
     "IPv4" : {
@@ -1005,32 +1838,68 @@
     "IPv6 subnet" : {
 
     },
-    "It didn’t finish %@ — check its logs." : {
+    "It crashed." : {
 
     },
-    "It didn’t finish stopping." : {
+    "It ended right after it started. Its logs say why." : {
 
     },
-    "It was at %@ when this stack launched. Move it back, or launch the stack again from its new location." : {
+    "It ended with an error. The logs usually say why." : {
 
     },
-    "It’s mounted by %@. Stop %@ first, then delete the volume." : {
+    "It ended%@." : {
+
+    },
+    "It was ended by force, often because it ran out of memory." : {
+
+    },
+    "It’s taking too long to start. Its logs may say why." : {
+
+    },
+    "It’s taking too long to stop. Choose Force Stop to end it now." : {
+
+    },
+    "It’s taking too long to stop. Try again in a moment." : {
+
+    },
+    "Its command isn’t a program that can run." : {
+
+    },
+    "Its command wasn’t found in the image." : {
+
+    },
+    "JavaScript runtime" : {
+
+    },
+    "Keeps your containers a click away in the menu bar." : {
+
+    },
+    "Kernel settings can’t be changed at launch." : {
+
+    },
+    "Keyboard Shortcuts" : {
+
+    },
+    "kubectl" : {
+
+    },
+    "Kubernetes" : {
+
+    },
+    "Kubernetes %@ · %lld nodes" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "It’s mounted by %1$@. Stop %2$@ first, then delete the volume."
+            "value" : "Kubernetes %1$@ · %2$lld nodes"
           }
         }
       }
     },
-    "Keeping the runtime current" : {
+    "Kubernetes %@ · 1 node" : {
 
     },
-    "Keyboard shortcuts" : {
-
-    },
-    "Kill" : {
+    "Kubernetes clusters need container 1.8 or later. You can update it in System." : {
 
     },
     "Label" : {
@@ -1039,13 +1908,19 @@
     "Labels" : {
 
     },
+    "Languages and Linux" : {
+
+    },
     "Last 5,000" : {
 
     },
     "Last 500" : {
 
     },
-    "Latest container release" : {
+    "last run" : {
+
+    },
+    "Last stage" : {
 
     },
     "Latest Version" : {
@@ -1054,13 +1929,13 @@
     "Launch" : {
 
     },
-    "Launch Compose Stack" : {
-
-    },
-    "Launch Compose Stack…" : {
+    "Launch a Stack from a Compose File…" : {
 
     },
     "Launch Stack" : {
+
+    },
+    "Launch Stack…" : {
 
     },
     "Launching a stack" : {
@@ -1069,88 +1944,64 @@
     "Launching…" : {
 
     },
-    "Lets the container use your Mac’s SSH keys — for example to clone private repositories — without copying them in." : {
-
-    },
-    "Lifecycle" : {
-
-    },
     "Light" : {
 
     },
-    "Limit" : {
+    "Lines to Show" : {
 
     },
-    "Live" : {
+    "Linux distribution" : {
 
     },
-    "Local DNS domain" : {
+    "Local domain" : {
 
     },
-    "Local DNS domains" : {
+    "Local domains" : {
 
     },
-    "Local Path" : {
+    "Local Domains" : {
 
     },
     "localhost:%@" : {
 
     },
-    "Log In" : {
-
-    },
-    "Log In to a Registry" : {
-
-    },
-    "Log in to a registry under Registries to pull and push private images. Your password is handled securely by the container tool and never passed on the command line." : {
-
-    },
-    "Log In to Registry" : {
-
-    },
-    "Log In to Registry…" : {
-
-    },
-    "Log Out" : {
-
-    },
-    "Log Out %lld" : {
-
-    },
-    "Log out of %lld registries?" : {
-
-    },
-    "Log out of this registry?" : {
-
-    },
-    "Logging in…" : {
-
-    },
-    "Login" : {
-
-    },
     "Logs" : {
 
     },
-    "Logs, stats, and a shell" : {
+    "Logs are always kept by the runtime and shown in the Logs tab." : {
+
+    },
+    "Logs, stats, files, and a shell" : {
+
+    },
+    "Looking for a newer version…" : {
 
     },
     "MAC" : {
 
     },
-    "Machine" : {
+    "Mac devices and GPUs can’t be passed to a container." : {
 
     },
     "Machines" : {
 
     },
-    "Machines are the Linux virtual machines that host your containers. Create additional machines with a custom image, CPU, and memory; set a default; open a shell; or edit a machine’s settings." : {
+    "Machines & Kubernetes" : {
 
     },
-    "Members" : {
+    "macOS asks for your password to add the domain." : {
+
+    },
+    "Made For" : {
+
+    },
+    "Makes repeated builds fast. Clear it to free up space or when a build uses something outdated" : {
 
     },
     "Memory" : {
+
+    },
+    "Memory per node" : {
 
     },
     "Menu bar" : {
@@ -1159,10 +2010,10 @@
     "Menu Bar & Notifications" : {
 
     },
-    "Migrate %lld Containers" : {
+    "Message broker" : {
 
     },
-    "Migrate Container" : {
+    "Migrate" : {
 
     },
     "Migrate from Docker" : {
@@ -1172,6 +2023,12 @@
 
     },
     "Migrated" : {
+
+    },
+    "Migrating" : {
+
+    },
+    "Migrating…" : {
 
     },
     "Migration copies containers out of a local Docker installation, and there isn’t one on this Mac." : {
@@ -1196,13 +2053,13 @@
         }
       }
     },
-    "Mounted By" : {
+    "Moving over" : {
 
     },
-    "Mounts" : {
+    "my-app" : {
 
     },
-    "Moving over in one click" : {
+    "my-data" : {
 
     },
     "my-network" : {
@@ -1211,25 +2068,22 @@
     "my-volume" : {
 
     },
-    "myimage:latest" : {
-
-    },
-    "myrepo/name:tag" : {
-
-    },
     "Name" : {
+
+    },
+    "NAME" : {
+
+    },
+    "Name a volume or choose a folder, or remove the row." : {
 
     },
     "name or uid:gid" : {
 
     },
-    "name:/path" : {
+    "name=address" : {
 
     },
-    "Net RX" : {
-
-    },
-    "Net TX" : {
+    "Needs a Newer Runtime" : {
 
     },
     "Network" : {
@@ -1241,25 +2095,67 @@
     "Networks & Volumes" : {
 
     },
-    "New reference" : {
+    "Never" : {
+
+    },
+    "New" : {
+
+    },
+    "New Cluster…" : {
+
+    },
+    "New Containers" : {
+
+    },
+    "New Folder" : {
+
+    },
+    "New Folder…" : {
+
+    },
+    "New Machine…" : {
+
+    },
+    "New name" : {
+
+    },
+    "New Network…" : {
+
+    },
+    "New volume" : {
+
+    },
+    "New Volume…" : {
 
     },
     "Next Match" : {
 
     },
-    "nginx:latest" : {
+    "nginx, postgres:17, or a docker run command" : {
 
     },
-    "No cache" : {
+    "No" : {
 
     },
-    "No containers attached" : {
+    "No Changes" : {
 
     },
-    "No containers match your filter." : {
+    "No Compose file was chosen." : {
 
     },
-    "No Live Stats" : {
+    "No containers" : {
+
+    },
+    "No containers." : {
+
+    },
+    "No data is lost." : {
+
+    },
+    "No data is lost. A stack creates its networks again when you relaunch it." : {
+
+    },
+    "No domains" : {
 
     },
     "No Log Output" : {
@@ -1271,58 +2167,163 @@
     "No running containers" : {
 
     },
-    "No running containers." : {
+    "No services could be read from that file. Make sure it has a services section." : {
 
     },
-    "No Selection" : {
+    "No, private" : {
 
     },
-    "No services could be read from that file. Make sure it’s a docker-compose.yml with a services section." : {
+    "Node image" : {
 
     },
-    "No stacks match your filter." : {
+    "Nodes" : {
+
+    },
+    "nofile=1024:2048" : {
 
     },
     "None" : {
 
     },
-    "Not carried over: remove-on-exit, SSH agent forwarding, and init options aren’t recorded in a container’s configuration." : {
+    "Normal" : {
 
     },
-    "Not enough free disk space to transfer — about %@ is needed temporarily." : {
+    "Not Responding" : {
 
     },
-    "Not mounted by any container" : {
+    "Not started yet, because the original still runs in Docker. Stop that one, then start this one." : {
+
+    },
+    "Not used by a container" : {
+
+    },
+    "Nothing" : {
 
     },
     "Nothing can run until the container system starts." : {
 
     },
+    "Nothing can run until you start it again." : {
+
+    },
+    "Nothing is running" : {
+
+    },
+    "Nothing Is Running" : {
+
+    },
+    "Nothing Selected" : {
+
+    },
     "Nothing to Migrate" : {
+
+    },
+    "Nothing was written since the container was created. What’s in volumes isn’t counted." : {
 
     },
     "Notifications" : {
 
     },
+    "Notify Me When" : {
+
+    },
+    "of" : {
+
+    },
     "of %@" : {
+
+    },
+    "of %lld cores" : {
+
+    },
+    "of 1 core" : {
+
+    },
+    "Official Image" : {
 
     },
     "OK" : {
 
     },
+    "on Docker Hub" : {
+
+    },
+    "On this Mac" : {
+
+    },
+    "On This Mac" : {
+
+    },
     "One app, one unit" : {
 
     },
-    "Open at Login" : {
+    "One container runs per service." : {
 
     },
-    "Open Compose File" : {
+    "One of its volumes is being used by another container. Only one running container can use a volume at a time." : {
+
+    },
+    "Only bridge networks are available. A bridge network is used." : {
+
+    },
+    "Only Running" : {
+
+    },
+    "Only whole CPUs can be assigned, so %@ becomes %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only whole CPUs can be assigned, so %1$@ becomes %2$@."
+          }
+        }
+      }
+    },
+    "Only whole CPUs can be assigned, so %@ becomes %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only whole CPUs can be assigned, so %1$@ becomes %2$lld."
+          }
+        }
+      }
+    },
+    "Open" : {
+
+    },
+    "Open %@ in Your Browser" : {
+
+    },
+    "Open %@:%@ in Your Browser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open %1$@:%2$@ in Your Browser"
+          }
+        }
+      }
+    },
+    "Open at login" : {
 
     },
     "Open Container Desktop" : {
 
     },
+    "Open in Browser" : {
+
+    },
+    "Open in New Window" : {
+
+    },
+    "Open in Terminal" : {
+
+    },
     "Open localhost:%@" : {
+
+    },
+    "Open localhost:%@ in Your Browser" : {
 
     },
     "Open Logs in New Window" : {
@@ -1334,34 +2335,70 @@
     "Open Shell" : {
 
     },
-    "Opens Container Desktop automatically when you log in, so the menu bar controls are always available." : {
+    "Open source Redis alternative" : {
+
+    },
+    "Open Terminal" : {
+
+    },
+    "Opening…" : {
 
     },
     "optional" : {
 
     },
-    "optional (defaults to ./Dockerfile)" : {
+    "optional, e.g. 10G" : {
 
     },
-    "optional, e.g. sleep 3600" : {
+    "optional, e.g. 192.168.100.0/24" : {
 
     },
-    "optional, groups containers" : {
+    "optional, e.g. fd00:abcd::/64" : {
+
+    },
+    "optional, e.g. kindest/node:v1.34.11" : {
+
+    },
+    "optional, e.g. pg_isready" : {
+
+    },
+    "optional, e.g. test" : {
 
     },
     "Options" : {
 
     },
+    "Other Containers" : {
+
+    },
+    "Other names on the network" : {
+
+    },
+    "Other registries" : {
+
+    },
     "Output" : {
+
+    },
+    "Page" : {
+
+    },
+    "Partly Running" : {
+
+    },
+    "Passed" : {
 
     },
     "Password" : {
 
     },
-    "Path inside the container" : {
+    "Paste Command" : {
 
     },
-    "Path on this Mac" : {
+    "Path in the container" : {
+
+    },
+    "Permissions" : {
 
     },
     "Platform" : {
@@ -1370,58 +2407,43 @@
     "Platforms" : {
 
     },
-    "Plugin" : {
+    "Pods can run images you built or downloaded here without a registry. Anything with root on a node can then read all of your local images." : {
+
+    },
+    "Port %@" : {
+
+    },
+    "Port %@ in the container" : {
 
     },
     "Ports" : {
 
     },
-    "Ports appear in the inspector. Click a port to open it in your browser, or copy its address. Running rows offer the same “Open” action in their context menu." : {
+    "Ports %@" : {
 
     },
-    "Preparing the builder…" : {
+    "PostgreSQL with vector search" : {
 
     },
     "Previous Match" : {
 
     },
+    "Private" : {
+
+    },
+    "Private images there can’t be downloaded or updated until you sign in again." : {
+
+    },
     "Processes" : {
+
+    },
+    "Programming language" : {
 
     },
     "Project" : {
 
     },
-    "Prune Unused Images" : {
-
-    },
-    "Prune Unused Networks" : {
-
-    },
-    "Prune Unused Volumes" : {
-
-    },
-    "Published ports" : {
-
-    },
-    "Pull" : {
-
-    },
-    "Pull a pre-built image by reference, or Build one from a Dockerfile with live build output. Import and Export move images as .tar archives." : {
-
-    },
-    "Pull Image" : {
-
-    },
-    "Pull Image…" : {
-
-    },
-    "Pulling and building" : {
-
-    },
-    "Pulling image…" : {
-
-    },
-    "Pulling…" : {
+    "Publishing every port at once isn’t available. Add the ports you need." : {
 
     },
     "Push" : {
@@ -1433,34 +2455,46 @@
     "Push…" : {
 
     },
-    "Pushing…" : {
+    "Pushed to %@" : {
+
+    },
+    "Put related containers on their own network to keep them apart from the rest. Containers on the same network reach each other by name while Container Desktop is open. The built-in network can’t be removed." : {
+
+    },
+    "Quick Look" : {
 
     },
     "Quit" : {
 
     },
+    "Reaching other services" : {
+
+    },
+    "Read from Disk" : {
+
+    },
     "Read-only" : {
 
     },
-    "Read-only root filesystem" : {
+    "Read-only file system" : {
 
     },
     "Read/write" : {
 
     },
-    "Reconfigure %@" : {
+    "Rebuild images" : {
 
     },
-    "Reconfigure Machine" : {
+    "Received over the Network" : {
 
     },
-    "Reference" : {
+    "Reclaim Disk Space" : {
+
+    },
+    "Reclaiming space…" : {
 
     },
     "Refresh" : {
-
-    },
-    "Refresh Builder Status" : {
 
     },
     "Refresh rate" : {
@@ -1469,65 +2503,49 @@
     "Registries" : {
 
     },
-    "Registry" : {
+    "Relational database" : {
+
+    },
+    "Relaunch" : {
+
+    },
+    "Relaunch Stack" : {
 
     },
     "Relaunch Stack…" : {
 
     },
-    "Relaunching and the compose file" : {
+    "Relaunch to apply changes to the Compose file…" : {
+
+    },
+    "Relaunch…" : {
+
+    },
+    "Relaunching and deleting" : {
 
     },
     "Relaxed" : {
 
     },
-    "Remove %lld Container%@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Remove %1$lld Container%2$@"
-          }
-        }
-      }
-    },
-    "Remove all stopped containers?" : {
-
-    },
-    "Remove all unused images?" : {
-
-    },
-    "Remove all unused networks?" : {
-
-    },
-    "Remove all unused volumes?" : {
-
-    },
     "Remove Build Argument" : {
+
+    },
+    "Remove Host" : {
 
     },
     "Remove Label" : {
 
     },
-    "Remove on exit" : {
+    "Remove Limit" : {
 
     },
     "Remove Port" : {
 
     },
-    "Remove Stopped Containers…" : {
+    "Remove Secret" : {
 
     },
     "Remove tmpfs Path" : {
-
-    },
-    "Remove Unused Images" : {
-
-    },
-    "Remove Unused Networks" : {
-
-    },
-    "Remove Unused Volumes" : {
 
     },
     "Remove Variable" : {
@@ -1536,7 +2554,28 @@
     "Remove Volume" : {
 
     },
+    "Rename" : {
+
+    },
+    "Renaming…" : {
+
+    },
+    "Replace" : {
+
+    },
+    "Replace “%@”?" : {
+
+    },
+    "Replace %lld items?" : {
+
+    },
+    "Replaces the containers this stack already has. Everything written inside them is lost; volumes keep their data." : {
+
+    },
     "Resources" : {
+
+    },
+    "Resources and Network" : {
 
     },
     "Restart" : {
@@ -1545,43 +2584,76 @@
     "Restart %@" : {
 
     },
+    "Restart ${container}" : {
+
+    },
     "Restart All" : {
+
+    },
+    "Restart automatically" : {
+
+    },
+    "Restart Container" : {
 
     },
     "Restart Container Desktop to update to %@." : {
 
     },
-    "Restart to Update" : {
+    "Restart policies and health checks" : {
 
     },
-    "Restarting" : {
+    "Restart the container system?" : {
+
+    },
+    "Restart to Update" : {
 
     },
     "Restarting %@" : {
 
     },
+    "Restarting the container system…" : {
+
+    },
     "Restarting…" : {
 
     },
-    "Right-click a container to Duplicate it — the Run sheet opens prefilled with its settings, ports, volumes, and resources, ready to tweak. Copy Run Command puts the complete container run command on the clipboard, ready to paste into Terminal or share." : {
+    "Restore a Backup…" : {
 
     },
-    "Right-click any container to Start, Stop, Restart, Kill, or Delete it. Select several with ⌘-click or ⇧-click to act on them together, or use Start All and Stop All in a Compose project’s group header to bring a whole stack up or down. Quitting Container Desktop does not stop your containers — they keep running under the system service until you stop them or the service." : {
+    "Restore Backup" : {
 
     },
-    "Rosetta translates Intel-only images so they run at near-native speed on Apple Silicon." : {
+    "Result" : {
+
+    },
+    "Returns your containers, or only the running ones." : {
 
     },
     "Run" : {
 
     },
+    "Run %@" : {
+
+    },
+    "Run a Container from This Image…" : {
+
+    },
+    "Run a Container or Launch a Stack" : {
+
+    },
+    "Run an init process" : {
+
+    },
     "Run Container" : {
 
     },
-    "Run detached" : {
+    "Run Container…" : {
 
     },
     "Run with Rosetta" : {
+
+    },
+    "Run…" : {
 
     },
     "Running" : {
@@ -1590,19 +2662,55 @@
     "Running a container" : {
 
     },
-    "Running Only" : {
+    "Running containers stop, and start again afterward." : {
 
     },
-    "Running…" : {
+    "Running For" : {
 
     },
-    "Runtime" : {
+    "Runs on" : {
+
+    },
+    "runs with Rosetta" : {
+
+    },
+    "S3-compatible file storage" : {
 
     },
     "Save" : {
 
     },
+    "Save and Restart" : {
+
+    },
+    "Save as Image" : {
+
+    },
+    "Save as Image…" : {
+
+    },
+    "Save Here" : {
+
+    },
+    "Save the changes to “%@”?" : {
+
+    },
+    "Save the Selection to This Mac…" : {
+
+    },
+    "Save to Mac…" : {
+
+    },
     "Save…" : {
+
+    },
+    "Saved in ~/.config/container/config.toml, so the command line uses the same defaults. The container system restarts to apply them, and running containers are started again afterward." : {
+
+    },
+    "Saves the container’s current files as a new image. Volumes and other mounted folders aren’t included." : {
+
+    },
+    "Saving the Image" : {
 
     },
     "Saving…" : {
@@ -1611,22 +2719,22 @@
     "Search" : {
 
     },
+    "Search Docker Hub, or paste an image name" : {
+
+    },
+    "Search engine" : {
+
+    },
     "Search logs" : {
 
     },
     "Search Logs" : {
 
     },
-    "Select a container to inspect it." : {
+    "Secret" : {
 
     },
-    "Select a container to open the inspector, then switch tabs to follow live logs, watch CPU and memory charts, or open an interactive terminal inside the container. Logs are searchable (⌘F) with match navigation (⌘G), can load just the recent tail or everything, and can be copied or saved to a file. A stopped container shows the final logs from its last run." : {
-
-    },
-    "Select a machine to inspect it." : {
-
-    },
-    "Select a network to inspect it." : {
+    "Select a container and switch tabs in the inspector: live logs with search, CPU and memory charts, its files, or a terminal. A stopped container shows the logs of its last run." : {
 
     },
     "Select a single container to inspect it." : {
@@ -1644,22 +2752,13 @@
     "Select a single volume to inspect it." : {
 
     },
-    "Select a stack to inspect it." : {
-
-    },
     "Select a Topic" : {
 
     },
-    "Select a volume to inspect it." : {
+    "Selecting several" : {
 
     },
-    "Select an image to inspect it." : {
-
-    },
-    "Selecting several at once" : {
-
-    },
-    "Selection & Shortcuts" : {
+    "Sent over the Network" : {
 
     },
     "Server" : {
@@ -1668,16 +2767,7 @@
     "Services" : {
 
     },
-    "Services start in dependency order when you relaunch the stack." : {
-
-    },
-    "Services that build" : {
-
-    },
-    "Services with a build: section are built automatically — the builder starts on its own when needed, the image is tagged the Compose way, and the build streams its progress right in the launch sheet. If a build fails, only that service and the ones that depend on it are held back." : {
-
-    },
-    "Services with image: or build: (context, dockerfile, args, and target), ports in short and long form, environment lists and maps with ${VARIABLE} interpolation and a sibling .env file, named volumes, labels, and depends_on ordering." : {
+    "Services find each other by name, as they do in Docker. Use host.docker.internal to reach a server on your Mac." : {
 
     },
     "Set as default" : {
@@ -1686,16 +2776,46 @@
     "Set as Default" : {
 
     },
+    "Settings that Apple’s runtime has no equivalent for are left out, and each container lists what changed. Docker and Container Desktop can’t use the same port at the same time, so keep the originals stopped while you work here." : {
+
+    },
+    "Settings…" : {
+
+    },
+    "Share SSH keys" : {
+
+    },
+    "Shared memory" : {
+
+    },
     "Shell" : {
+
+    },
+    "Shortcuts app" : {
+
+    },
+    "Show" : {
 
     },
     "Show %@" : {
 
     },
+    "Show %@ in Container Desktop" : {
+
+    },
     "Show %@ in Containers" : {
 
     },
+    "Show All Containers" : {
+
+    },
+    "Show Compose File in Finder" : {
+
+    },
     "Show in Containers" : {
+
+    },
+    "Show in Enclosing Folder" : {
 
     },
     "Show in Finder" : {
@@ -1707,16 +2827,64 @@
     "Show Inspector" : {
 
     },
+    "Show Logs" : {
+
+    },
+    "Show Only What Changed Since the Container Was Created" : {
+
+    },
     "Show Running Containers" : {
 
     },
-    "Show Running Containers Only" : {
+    "Show Running Only" : {
 
     },
-    "Showing the last 10,000 lines — Save… captures what’s shown." : {
+    "Show the Container System" : {
+
+    },
+    "Show the logs of %@" : {
+
+    },
+    "Show the volume %@" : {
+
+    },
+    "Show…" : {
+
+    },
+    "Showing the last 10,000 lines. Save… keeps what’s shown." : {
 
     },
     "Shown" : {
+
+    },
+    "Shows the versions of this image" : {
+
+    },
+    "Sign In" : {
+
+    },
+    "Sign In to a Registry" : {
+
+    },
+    "Sign In to a Registry…" : {
+
+    },
+    "Sign in under Registries to download and push private images. The container tool stores your password in the keychain." : {
+
+    },
+    "Sign Out" : {
+
+    },
+    "Sign out of %@?" : {
+
+    },
+    "Sign out of %lld registries?" : {
+
+    },
+    "Sign Out of %lld…" : {
+
+    },
+    "Sign Out…" : {
 
     },
     "Signed in" : {
@@ -1725,22 +2893,31 @@
     "Signed in as %@" : {
 
     },
+    "Signing in…" : {
+
+    },
+    "Signs in as" : {
+
+    },
     "Size" : {
 
     },
-    "Size, usage, and history" : {
+    "Size limit" : {
 
     },
-    "Software Update" : {
+    "Some of its labels couldn’t be kept." : {
 
     },
-    "Some labels weren’t accepted by Apple’s runtime and were left behind; Compose grouping is preserved." : {
+    "Something on this Mac already uses port %@." : {
 
     },
     "Something Went Wrong" : {
 
     },
-    "Source" : {
+    "Sort By" : {
+
+    },
+    "Stack" : {
 
     },
     "Stack Logs" : {
@@ -1752,10 +2929,10 @@
     "Stacks" : {
 
     },
-    "Stacks remember the compose file they were launched from — including stacks migrated from Docker — so Relaunch Stack re-reads the file and recreates every service, and Open Compose File jumps straight to it in Finder. Deleting a stack removes its containers but keeps volumes and the network." : {
+    "Standalone" : {
 
     },
-    "Standalone" : {
+    "Stars" : {
 
     },
     "Start" : {
@@ -1764,40 +2941,70 @@
     "Start %@" : {
 
     },
+    "Start %lld" : {
+
+    },
+    "Start ${container}" : {
+
+    },
+    "Start a New Shell" : {
+
+    },
     "Start All" : {
 
     },
     "Start all in %@" : {
 
     },
-    "Start Builder" : {
+    "Start Container" : {
 
     },
     "Start Container System" : {
 
     },
-    "Start Docker to Migrate" : {
+    "Start Docker" : {
+
+    },
+    "Start Over" : {
 
     },
     "Start the container system to manage your containers, images, networks, and volumes." : {
 
     },
+    "Start the container system to use your containers." : {
+
+    },
+    "Start the container system when the app opens" : {
+
+    },
+    "Start the container to browse its files." : {
+
+    },
     "Start the container to open a shell." : {
 
     },
-    "starting" : {
+    "Start the container to see its CPU and memory use." : {
 
     },
-    "Starting" : {
+    "Start What’s Stopped" : {
 
     },
     "Starting %@" : {
 
     },
-    "Starting here failed, so the Docker original was restarted." : {
+    "Starting and stopping" : {
+
+    },
+    "Starting the Builder…" : {
 
     },
     "Starting the container system…" : {
+
+    },
+    "Starting the container system… The first start downloads a Linux kernel and can take a few minutes." : {
+
+    },
+    "Starting the Container…" : {
 
     },
     "Starting the system" : {
@@ -1806,16 +3013,16 @@
     "Starting…" : {
 
     },
-    "State" : {
+    "Starts a container." : {
+
+    },
+    "Starts Apple’s container system." : {
+
+    },
+    "Startup" : {
 
     },
     "Stats" : {
-
-    },
-    "Stats appear while the container is running." : {
-
-    },
-    "Status" : {
 
     },
     "Stop" : {
@@ -1827,6 +3034,9 @@
     "Stop %lld" : {
 
     },
+    "Stop ${container}" : {
+
+    },
     "Stop All" : {
 
     },
@@ -1836,25 +3046,55 @@
     "Stop and Delete" : {
 
     },
-    "Stop Builder" : {
+    "Stop and Update" : {
+
+    },
+    "Stop at stage" : {
+
+    },
+    "Stop Container" : {
 
     },
     "Stop Container System" : {
 
     },
-    "Stop originals in Docker" : {
+    "Stop Container System and %lld Containers" : {
+
+    },
+    "Stop Container System and 1 Container" : {
+
+    },
+    "Stop Download" : {
+
+    },
+    "Stop Downloading" : {
+
+    },
+    "Stop Downloading %@" : {
+
+    },
+    "Stop Following New Lines" : {
+
+    },
+    "Stop Restarting" : {
 
     },
     "Stop the container system?" : {
 
     },
+    "Stop the originals and start the copies here" : {
+
+    },
+    "Stop…" : {
+
+    },
     "Stopped" : {
 
     },
-    "stopping" : {
+    "Stopped because" : {
 
     },
-    "Stopping" : {
+    "Stopped containers" : {
 
     },
     "Stopping %@" : {
@@ -1866,6 +3106,18 @@
     "Stopping…" : {
 
     },
+    "Stops a container and starts it again." : {
+
+    },
+    "Stops a running container." : {
+
+    },
+    "Stops Apple’s container system and every running container." : {
+
+    },
+    "Storage" : {
+
+    },
     "Subnet" : {
 
     },
@@ -1873,6 +3125,24 @@
 
     },
     "System" : {
+
+    },
+    "System log" : {
+
+    },
+    "System Log" : {
+
+    },
+    "System Running" : {
+
+    },
+    "System shows when Apple releases a new version. Updating stops the system, installs Apple’s signed package after an administrator prompt, and starts the system again." : {
+
+    },
+    "System Stopped" : {
+
+    },
+    "Tabs can’t be used for indentation." : {
 
     },
     "Tag" : {
@@ -1887,25 +3157,31 @@
     "Tagging…" : {
 
     },
-    "Target" : {
-
-    },
-    "Target stage" : {
-
-    },
     "Terminal" : {
 
     },
     "test" : {
 
     },
-    "The builder is a Linux container that runs image builds. Building an image starts it automatically if needed." : {
+    "The “%@” stack was deleted." : {
+
+    },
+    "The alias “%@” isn’t defined." : {
+
+    },
+    "The app checks for updates daily, downloads them in the background, and verifies the developer’s signature. It never restarts on its own: choose Restart to Update when it suits you." : {
+
+    },
+    "The builder has no equivalent, so this setting has no effect." : {
+
+    },
+    "The builder turns a Dockerfile into an image. It starts by itself when you build something, so you can leave it stopped." : {
+
+    },
+    "The clipboard doesn’t hold a docker run command." : {
 
     },
     "The command couldn’t be checked against the image’s defaults — review it before running." : {
-
-    },
-    "The Compose File Can’t Be Found" : {
 
     },
     "The container command failed." : {
@@ -1914,10 +3190,19 @@
     "The container command-line tool could not be found. Install it from the start screen." : {
 
     },
-    "The container runtime is no longer running." : {
+    "The container runtime" : {
 
     },
     "The container system didn’t report ready in time." : {
+
+    },
+    "The container system didn’t stop, so the update wasn’t installed." : {
+
+    },
+    "The container system has to stop during the update, so running containers are stopped, and started again afterward." : {
+
+    },
+    "The container system hasn’t written anything in the last 30 minutes." : {
 
     },
     "The container system is not running." : {
@@ -1929,7 +3214,13 @@
     "The Container System Is Stopped" : {
 
     },
-    "The container system is stopped." : {
+    "The container system stopped" : {
+
+    },
+    "The container system stops" : {
+
+    },
+    "The container tool answered in a way this version of Container Desktop doesn’t understand. Make sure both are up to date." : {
 
     },
     "The container tool could not be found." : {
@@ -1938,10 +3229,23 @@
     "The container Tool Is Missing" : {
 
     },
+    "The container tool is version %@, but version %@ is still running. Restart the container system to use the new one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The container tool is version %1$@, but version %2$@ is still running. Restart the container system to use the new one."
+          }
+        }
+      }
+    },
     "The container tool isn’t installed" : {
 
     },
     "The docker command failed." : {
+
+    },
+    "The download address isn’t Apple’s, so nothing was installed." : {
 
     },
     "The downloaded installer isn’t signed by Apple, so it wasn’t installed." : {
@@ -1950,28 +3254,87 @@
     "The downloaded update is no longer intact, so it wasn’t installed." : {
 
     },
-    "The entrypoint was flattened to a single string." : {
+    "The environment file %@ couldn’t be read. Add its variables yourself." : {
 
     },
-    "The image “%@” exists only in Docker and couldn’t be transferred." : {
+    "The external network “%@” doesn’t exist. Create it first." : {
 
     },
-    "The image archive needed lenient loading." : {
+    "The external volume “%@” doesn’t exist. Create it first." : {
+
+    },
+    "The file %@ for “%@” doesn’t exist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The file %1$@ for “%2$@” doesn’t exist."
+          }
+        }
+      }
+    },
+    "The files are copied to %@" : {
+
+    },
+    "The Files tab lists what’s inside a container. Drag files in from Finder, save them to your Mac, or open a text file, edit it, and press ⌘S to write it back." : {
+
+    },
+    "The folder is created in %@." : {
+
+    },
+    "The image “%@” exists only in Docker and couldn’t be copied." : {
+
+    },
+    "The image keeps its current name too. To push to Docker Hub, start the new name with your account." : {
+
+    },
+    "The image was downloaded again." : {
+
+    },
+    "The image’s own" : {
 
     },
     "The installer changed after verification and wasn’t installed." : {
 
     },
-    "The menu bar item shows the running-container count and the combined CPU and memory, with quick Stop, Restart, and Open actions per container, plus Start and Stop for the system. It stays available even when the main window is closed." : {
+    "The Logs tab merges the output of every service, each in its own color. Click a chip to hide a service, or Option-click to show only that one. Press ⇧⌘L to open the logs in their own window." : {
 
     },
-    "The restart policy “%@” isn’t supported by Apple’s runtime and was dropped." : {
+    "The memory limit was raised to 200 MB, the least a container can have here." : {
 
+    },
+    "The menu bar item shows what’s running, with Stop, Restart, and Open for each container and one button to stop a whole stack. It stays when you close the main window." : {
+
+    },
+    "The next build starts from scratch" : {
+
+    },
+    "The next build starts from scratch. Your images stay." : {
+
+    },
+    "The original runs in Docker again." : {
+
+    },
+    "The registry limits how many images can be downloaded in a short time. Try again later, or sign in under Registries to get more." : {
+
+    },
+    "The service “%@” extends itself." : {
+
+    },
+    "The service “%@” that another service extends isn’t in %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The service “%1$@” that another service extends isn’t in %2$@."
+          }
+        }
+      }
     },
     "The service has neither an image nor a build configuration." : {
 
     },
-    "The stack inspector’s Logs tab merges every service’s output into one live view, each line prefixed with its service in a stable color. Click a chip to hide a service, Option-click to show only it, search with ⌘F, and open the whole thing in its own window with ⇧⌘L. Lines appear in arrival order — the runtime doesn’t timestamp them." : {
+    "The shell has ended" : {
 
     },
     "The stack’s services haven’t written any logs yet." : {
@@ -1986,38 +3349,114 @@
     "The update isn’t signed by the expected developer, so it wasn’t installed." : {
 
     },
-    "This container hasn’t written any logs yet." : {
-
-    },
-    "This permanently deletes %lld images." : {
-
-    },
-    "This permanently deletes every image not used by a container." : {
-
-    },
-    "This permanently deletes every network with no attached containers." : {
-
-    },
-    "This permanently deletes every volume not used by a container, including its data." : {
-
-    },
-    "This permanently removes the %lld stopped container%@, including stopped services of your stacks. Running containers aren’t affected." : {
+    "The variable %@ has to be set: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "This permanently removes the %1$lld stopped container%2$@, including stopped services of your stacks. Running containers aren’t affected."
+            "value" : "The variable %1$@ has to be set: %2$@"
           }
         }
       }
     },
-    "This stops and permanently deletes its %lld containers. The stack’s network and volumes are kept." : {
+    "The variable %@ has to be set. Add it to the .env file next to the Compose file." : {
+
+    },
+    "The volume couldn’t be opened." : {
+
+    },
+    "The volume was deleted." : {
+
+    },
+    "The whole volume is mounted at %@ instead of one folder in it." : {
+
+    },
+    "There is no Docker socket to share, so tools that control Docker from inside a container won’t work." : {
+
+    },
+    "There isn’t enough free disk space. The copy needs about %@ for a moment." : {
+
+    },
+    "There was nothing to delete" : {
+
+    },
+    "There’s already a container named “%@”. Choose another name." : {
+
+    },
+    "They still hold data, for example from a stack you removed." : {
+
+    },
+    "This container hasn’t written any logs yet." : {
+
+    },
+    "This deletes every image that no container uses. Ones you built or saved on this Mac can’t be downloaded again." : {
+
+    },
+    "This deletes every network that no container is attached to. No data is lost." : {
+
+    },
+    "This deletes every volume that no container uses, with everything stored in it. You can’t undo this." : {
+
+    },
+    "This exact version will be downloaded." : {
+
+    },
+    "This folder has no Dockerfile. Choose the folder that holds one." : {
+
+    },
+    "This happens right away. You can’t undo it." : {
+
+    },
+    "This image doesn’t include the shell and tools needed to browse its files." : {
+
+    },
+    "This image listens on %@ %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This image listens on %1$@ %2$@."
+          }
+        }
+      }
+    },
+    "This includes the volumes of the stopped containers you’re deleting. You can’t undo this." : {
+
+    },
+    "This is the newest version" : {
+
+    },
+    "This line is indented too far." : {
+
+    },
+    "This name is taken." : {
+
+    },
+    "This permanently deletes its nodes and everything deployed to them, and removes it from your kubectl configuration." : {
+
+    },
+    "This stops and deletes all its containers and networks. Its volumes keep their data unless you delete them too." : {
+
+    },
+    "This variable isn’t set, so an empty value is used." : {
+
+    },
+    "This volume already exists. The container uses the data in it." : {
+
+    },
+    "This volume already has data. A database in it keeps its old password." : {
 
     },
     "Time" : {
 
     },
-    "To Container" : {
+    "Tiny Linux distribution" : {
+
+    },
+    "Tiny set of Unix tools" : {
+
+    },
+    "to download" : {
 
     },
     "Tools" : {
@@ -2026,13 +3465,37 @@
     "Transferring image…" : {
 
     },
+    "Translates Intel images so they run at near-native speed" : {
+
+    },
+    "Try Again" : {
+
+    },
+    "Type a full name such as ghcr.io/owner/app to download from any registry. Sign in under Registries first if the image is private." : {
+
+    },
     "Unavailable" : {
 
     },
-    "Unchanged" : {
+    "Unexpected indentation or content." : {
 
     },
-    "Up to date" : {
+    "Unexpected text after a value." : {
+
+    },
+    "Unless stopped" : {
+
+    },
+    "Unpacking" : {
+
+    },
+    "Unused images" : {
+
+    },
+    "Unused volumes" : {
+
+    },
+    "Up %@" : {
 
     },
     "Update available" : {
@@ -2041,31 +3504,88 @@
     "Update available — %@" : {
 
     },
+    "Update container to %@" : {
+
+    },
+    "Update container to %@?" : {
+
+    },
+    "Update kubectl Configuration" : {
+
+    },
     "Update ready to install" : {
 
     },
-    "Update to %@" : {
+    "Update…" : {
+
+    },
+    "Updated" : {
 
     },
     "Updates" : {
 
     },
-    "Uptime" : {
+    "Uploading" : {
+
+    },
+    "Uploads to %@" : {
+
+    },
+    "Use “%@”" : {
+
+    },
+    "Use %@" : {
+
+    },
+    "Use images from this Mac" : {
+
+    },
+    "Use letters and numbers, with . _ or - after the first." : {
 
     },
     "Use letters, numbers, or uid:gid." : {
 
     },
+    "Use lowercase letters and numbers, with - in between." : {
+
+    },
+    "Use lowercase letters and numbers, with . _ or - in between." : {
+
+    },
+    "Use Rosetta for Intel builds" : {
+
+    },
     "Use the Project field above." : {
 
     },
+    "Use this Mac’s SSH keys" : {
+
+    },
+    "Use this Mac’s time zone" : {
+
+    },
     "Used" : {
+
+    },
+    "Used By" : {
+
+    },
+    "Used by %@" : {
+
+    },
+    "Used by %lld containers" : {
+
+    },
+    "Used for containers and stacks you start here. Automatic follows Defaults in System, which also apply to the command line. Without this Mac’s time zone, containers and their logs use UTC." : {
 
     },
     "User" : {
 
     },
     "Username" : {
+
+    },
+    "Uses local images" : {
 
     },
     "Value" : {
@@ -2077,28 +3597,55 @@
     "Verifying…" : {
 
     },
+    "Version %@" : {
+
+    },
+    "Version %@ is available" : {
+
+    },
     "Version %@ is ready to install." : {
+
+    },
+    "Versions" : {
 
     },
     "View" : {
 
     },
-    "Virtual machines" : {
-
-    },
     "Volume" : {
 
     },
-    "Volume “%@” already existed; Docker’s files were merged in." : {
+    "Volume driver options aren’t available. A plain local volume is used." : {
+
+    },
+    "Volume drivers aren’t available. A local volume is used." : {
+
+    },
+    "Volume or folder" : {
 
     },
     "Volumes" : {
 
     },
-    "Volumes store data that outlives a container. Each row shows real disk usage against the allocated size, plus an In Use badge, and the inspector names the containers mounting it — click one to jump there. Deleting a volume permanently deletes its data — this can’t be undone." : {
+    "Volumes keep data when a container is deleted. Select one to see what it holds in the Files tab and which containers use it." : {
+
+    },
+    "Volumes Without a Container" : {
 
     },
     "Waiting" : {
+
+    },
+    "Waiting for %@…" : {
+
+    },
+    "Web and Tools" : {
+
+    },
+    "Web server" : {
+
+    },
+    "Web server and reverse proxy" : {
 
     },
     "What Container Desktop is" : {
@@ -2107,13 +3654,52 @@
     "What doesn’t carry over" : {
 
     },
+    "What isn’t" : {
+
+    },
     "What’s supported" : {
 
     },
-    "Working directory" : {
+    "When it fails" : {
 
     },
-    "Working Directory" : {
+    "When it fails, %lld× at most" : {
+
+    },
+    "When it fails, up to %lld times" : {
+
+    },
+    "Worker nodes: %lld" : {
+
+    },
+    "Working folder" : {
+
+    },
+    "Works Differently Here" : {
+
+    },
+    "Works while Container Desktop is open, also in the menu bar" : {
+
+    },
+    "Written to Disk" : {
+
+    },
+    "Yes" : {
+
+    },
+    "You can’t undo this." : {
+
+    },
+    "You have the newest build" : {
+
+    },
+    "you/my-app:1.0" : {
+
+    },
+    "Your changes are lost if you don’t save them." : {
+
+    },
+    "Your containers aren’t running. Open Container Desktop to start it again." : {
 
     },
     "Your Docker containers are safe" : {

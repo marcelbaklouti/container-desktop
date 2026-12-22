@@ -23,7 +23,7 @@ struct StackLogsView: View {
             LogPane(entries: visibleEntries, colorForPrefix: color(for:), search: search, follow: $follow)
                 .overlay {
                     if store.buffer.entries.isEmpty {
-                        ContentUnavailableView("No Log Output", systemImage: "text.alignleft", description: Text("The stack’s services haven’t written any logs yet."))
+                        EmptyLogView(description: "The stack’s services haven’t written any logs yet.").id(stack.id)
                     }
                 }
                 .onChange(of: store.buffer.entries) { _, _ in
@@ -33,11 +33,11 @@ struct StackLogsView: View {
                     search.reset(entries: visibleEntries)
                 }
             if store.buffer.didTrim {
-                Text("Showing the last 10,000 lines — Save… captures what’s shown.")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                Text("Showing the last 10,000 lines. Save… keeps what’s shown.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 16)
             }
             Divider()
             controls
@@ -48,6 +48,12 @@ struct StackLogsView: View {
         .onDisappear {
             store.stop()
         }
+        .findInLogsCommand(find)
+    }
+
+    private func find() {
+        search.isActive = true
+        searchFocused = true
     }
 
     private var members: [StackLogStore.Member] {
@@ -113,28 +119,25 @@ struct StackLogsView: View {
                     .keyboardShortcut("l", modifiers: [.command, .shift])
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 16)
+            .frame(height: 38)
         }
     }
 
     private var controls: some View {
         HStack(spacing: 10) {
-            Button {
-                search.isActive = true
-                searchFocused = true
-            } label: {
+            Button(action: find) {
                 Label("Search", systemImage: "magnifyingglass")
                     .labelStyle(.iconOnly)
             }
             .buttonStyle(.borderless)
             .help("Search Logs")
-            .keyboardShortcut("f", modifiers: .command)
 
             Spacer()
 
             Toggle("Follow", isOn: $follow)
                 .controlSize(.small)
+                .fixedSize()
 
             Menu {
                 Button("Copy All") { LogExporter.copyAll(visibleEntries) }
@@ -150,7 +153,8 @@ struct StackLogsView: View {
             .help("Export or Clear")
             .disabled(store.buffer.entries.isEmpty)
         }
-        .padding(8)
+        .padding(.horizontal, 16)
+        .frame(height: 38)
     }
 }
 
@@ -196,7 +200,7 @@ struct StackLogsWindow: View {
                 ContentUnavailableView(
                     "Stack Not Found",
                     systemImage: "rectangle.3.group",
-                    description: Text("“\(stackName)” isn’t running anymore.")
+                    description: Text("The “\(stackName)” stack was deleted.")
                 )
             }
         }

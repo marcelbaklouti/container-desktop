@@ -53,8 +53,9 @@ struct StackTests {
         let shop = stacks[1]
         #expect(shop.totalCount == 2)
         #expect(shop.runningCount == 1)
-        #expect(shop.aggregateState == .partial)
-        #expect(stacks[0].aggregateState == .running)
+        #expect(shop.aggregateState() == .partial(running: 1, expected: 2))
+        #expect(shop.aggregateState(finished: Set(shop.stoppedIDs)) == .running)
+        #expect(stacks[0].aggregateState() == .running)
     }
 
     @Test func membersSortByServiceNameWithIDFallback() {
@@ -68,20 +69,20 @@ struct StackTests {
 
     @Test func aggregateStates() {
         let running = Stack(name: "a", containers: [container(id: "1", state: "running", project: "a")])
-        #expect(running.aggregateState == .running)
+        #expect(running.aggregateState() == .running)
         let stopped = Stack(name: "b", containers: [container(id: "2", state: "stopped", project: "b")])
-        #expect(stopped.aggregateState == .stopped)
+        #expect(stopped.aggregateState() == .stopped)
     }
 
     @Test func configFileComesFromLabelFirstPath() {
         let single = container(id: "a", state: "running", project: "p", configFiles: "/Users/dev/app/docker-compose.yml")
-        #expect(single.stackConfigFile?.path == "/Users/dev/app/docker-compose.yml")
+        #expect(single.stackConfigFiles.first?.path == "/Users/dev/app/docker-compose.yml")
 
         let multi = container(id: "b", state: "running", project: "p", configFiles: "/one/compose.yml, /two/override.yml")
-        #expect(multi.stackConfigFile?.path == "/one/compose.yml")
+        #expect(multi.stackConfigFiles.first?.path == "/one/compose.yml")
 
         let relative = container(id: "c", state: "running", project: "p", configFiles: "relative/path.yml")
-        #expect(relative.stackConfigFile == nil)
+        #expect(relative.stackConfigFiles.first == nil)
 
         let stack = Stack(name: "p", containers: [
             container(id: "no-label", state: "running", project: "p"),

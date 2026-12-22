@@ -2,42 +2,46 @@ import SwiftUI
 
 struct RegistriesListView: View {
     @Environment(AppModel.self) private var appModel
-    @State private var store = RegistryStore()
     @State private var searchText = ""
     @State private var selection: Set<String> = []
     @State private var showLogin = false
     @State private var pendingLogout: [RegistryLogin] = []
 
+    private var store: RegistryStore { appModel.registries }
+
     var body: some View {
         List(selection: $selection) {
-            ForEach(store.logins.filter { searchText.isEmpty || $0.hostname.localizedCaseInsensitiveContains(searchText) }) { login in
+            ForEach(filteredLogins) { login in
                 HStack(spacing: 12) {
-                    Image(systemName: "person.badge.key.fill")
-                        .foregroundStyle(.tint)
-                        .font(.title3)
-                        .accessibilityHidden(true)
+                    SymbolTile("person.badge.key.fill", color: .green)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(login.hostname).font(.headline)
                         if let username = login.username {
-                            Text(username).font(.caption).foregroundStyle(.secondary)
+                            Text("Signed in as \(username)").font(.callout).foregroundStyle(.secondary)
                         }
                     }
                     Spacer()
+                    Button("Sign Out") { pendingLogout = [login] }
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, 5)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(login.hostname)
-                .accessibilityValue(login.username.map { "Signed in as \($0)" } ?? "Signed in")
+                .accessibilityValue(login.username.map { String(localized: "Signed in as \($0)") } ?? String(localized: "Signed in"))
+                .accessibilityAction(named: "Sign Out") { pendingLogout = [login] }
                 .tag(login.id)
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) { pendingLogout = [login] } label: {
-                        Label("Log Out", systemImage: "rectangle.portrait.and.arrow.right")
+                        Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
                     }
                 }
             }
         }
+        .itemMenu(isEmpty: selection.isEmpty) { registryMenu(selection) }
         .contextMenu(forSelectionType: String.self) { ids in
             registryMenu(ids)
+        }
+        .onDeleteCommand {
+            pendingLogout = store.logins.filter { selection.contains($0.id) }
         }
         .onChange(of: store.logins) { _, items in
             let trimmed = selection.intersection(Set(items.map(\.id)))
@@ -45,33 +49,34 @@ struct RegistriesListView: View {
         }
         .overlay { emptyState }
         .navigationTitle("Registries")
-        .searchable(text: $searchText, prompt: "Filter registries")
+        .areaSearch(text: $searchText, prompt: "Filter registries")
         .toolbar {
             ToolbarItem {
-                Button { Task { await store.refresh() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
-                    .help("Refresh")
-            }
-            ToolbarItem {
-                Button { showLogin = true } label: { Label("Log In", systemImage: "plus") }
-                    .help("Log In to Registry…")
-                    .keyboardShortcut("n", modifiers: .command)
-                    .accessibilityLabel("Log In to a Registry")
+                Button { showLogin = true } label: { Label("Sign In", systemImage: "plus") }
+                    .help("Sign In to a Registry…")
+                    .accessibilityLabel("Sign In to a Registry")
             }
         }
+        .newItemCommand("Sign In to a Registry…") { showLogin = true }
+        .refreshCommand { await store.refresh() }
         .task { await store.refresh() }
         .sheet(isPresented: $showLogin) { RegistryLoginSheet(store: store) }
-        .confirmationDialog(pendingLogout.count == 1 ? "Log out of this registry?" : "Log out of \(pendingLogout.count) registries?", isPresented: logoutBinding) {
-            Button("Log Out", role: .destructive) {
+        .confirmationDialog(pendingLogout.count == 1 ? "Sign out of \(pendingLogout.first?.hostname ?? "")?" : "Sign out of \(pendingLogout.count) registries?", isPresented: logoutBinding) {
+            Button("Sign Out", role: .destructive) {
                 let hostnames = pendingLogout.map(\.hostname)
                 pendingLogout = []
                 Task { await store.logout(hostnames) }
             }
         } message: {
-            Text(pendingLogout.count == 1 ? (pendingLogout.first?.hostname ?? "") : "This logs out of \(pendingLogout.count) registries.")
+            Text("Private images there can’t be downloaded or updated until you sign in again.")
         }
         .issueAlert(issueBinding) { remedy in
             Task { await appModel.perform(remedy) }
         }
+    }
+
+    private var filteredLogins: [RegistryLogin] {
+        store.logins.filter { searchText.isEmpty || $0.hostname.localizedCaseInsensitiveContains(searchText) }
     }
 
     @ViewBuilder
@@ -81,16 +86,18 @@ struct RegistriesListView: View {
         } else if store.logins.isEmpty {
             EmptyStateGuide(
                 icon: "person.badge.key",
-                title: "No Registry Logins",
-                message: "A registry hosts container images, like Docker Hub. Sign in to pull from or push to private ones.",
-                primaryLabel: "Log In",
+                title: "No Registries",
+                message: "Public images need no account. Sign in to Docker Hub, GitHub, or another registry to download private images and push your own.",
+                primaryLabel: "Sign In",
                 primaryAction: { showLogin = true },
                 shortcuts: [
-                    KeyboardHint(label: "Log in to a registry", keys: "⌘N"),
+                    KeyboardHint(label: "Sign in to a registry", keys: "⌘N"),
                     KeyboardHint(label: "Help", keys: "⌘?"),
                     KeyboardHint(label: "Settings", keys: "⌘,"),
                 ]
             )
+        } else if filteredLogins.isEmpty, !searchText.isEmpty {
+            ContentUnavailableView.search(text: searchText)
         }
     }
 
@@ -99,7 +106,7 @@ struct RegistriesListView: View {
         let selected = store.logins.filter { ids.contains($0.id) }
         if !selected.isEmpty {
             Button(role: .destructive) { pendingLogout = selected } label: {
-                Label(selected.count == 1 ? "Log Out" : "Log Out \(selected.count)", systemImage: "rectangle.portrait.and.arrow.right")
+                Label(selected.count == 1 ? "Sign Out…" : "Sign Out of \(selected.count)…", systemImage: "rectangle.portrait.and.arrow.right")
             }
         }
     }
@@ -124,31 +131,34 @@ struct RegistryLoginSheet: View {
     @State private var error: String?
 
     var body: some View {
-        NavigationStack {
+        TitledSheet(Text("Sign In to a Registry")) {
             Form {
-                Section("Registry") {
+                Section {
                     TextField("Server", text: $server, prompt: Text("docker.io"))
                         .textContentType(.URL)
                     TextField("Username", text: $username)
                         .textContentType(.username)
                     SecureField("Password", text: $password)
                         .textContentType(.password)
-                }
-                if let error {
-                    Section { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+                } footer: {
+                    Text("Docker Hub and GitHub want an access token here instead of your password.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Log In to Registry")
+            .disabled(isWorking)
+            .errorBar(error)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(isWorking) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isWorking ? "Logging in…" : "Log In") { Task { await login() } }
+                    WorkingButton("Sign In", while: "Signing in…", isWorking: isWorking) { Task { await login() } }
                         .disabled(server.isEmpty || username.isEmpty || password.isEmpty || isWorking)
                 }
             }
         }
-        .frame(minWidth: 440, minHeight: 300)
+        .frame(width: 460, height: 340)
+        .interactiveDismissDisabled(isWorking)
     }
 
     private func login() async {

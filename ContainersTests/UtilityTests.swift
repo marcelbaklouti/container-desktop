@@ -61,7 +61,7 @@ struct UsageIndexTests {
                 networks: network.map { [ContainerNetworkAttachment(network: $0)] } ?? [],
                 publishedPorts: [],
                 mounts: volume.map {
-                    [ContainerMount(destination: "/data", source: $0, options: [], type: MountType(volume: MountVolume(name: $0, format: nil), bind: nil, tmpfs: nil))]
+                    [ContainerMount(destination: "/data", source: $0, options: [], type: MountType(volume: MountVolume(name: $0, format: nil), virtiofs: nil, tmpfs: nil))]
                 } ?? [],
                 dns: nil,
                 labels: [:],

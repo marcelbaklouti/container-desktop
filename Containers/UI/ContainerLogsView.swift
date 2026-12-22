@@ -18,18 +18,10 @@ struct ContainerLogsView: View {
             if search.isActive {
                 LogSearchBar(search: search, focus: $searchFocused)
             }
-            if mode == .live && !isRunning {
-                Text("Final logs — output from the container’s last run.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 8)
-                    .padding(.top, 6)
-            }
             LogPane(entries: buffer.entries, search: search, follow: $follow)
                 .overlay {
                     if buffer.entries.isEmpty && errorMessage == nil {
-                        ContentUnavailableView("No Log Output", systemImage: "text.alignleft", description: Text("This container hasn’t written any logs yet."))
+                        EmptyLogView(description: "This container hasn’t written any logs yet.").id(streamKey)
                     }
                 }
                 .onChange(of: buffer.entries) { _, entries in
@@ -41,19 +33,20 @@ struct ContainerLogsView: View {
                     .font(.caption)
                     .foregroundStyle(.red)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 16)
             }
             if buffer.didTrim {
-                Text("Showing the last 10,000 lines — Save… captures what’s shown.")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                Text("Showing the last 10,000 lines. Save… keeps what’s shown.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 16)
             }
 
             Divider()
             controls
         }
+        .findInLogsCommand(find)
         .task(id: streamKey) {
             await stream()
         }
@@ -62,68 +55,55 @@ struct ContainerLogsView: View {
     private var controls: some View {
         HStack(spacing: 10) {
             Picker("Mode", selection: $mode) {
-                Text(isRunning ? "Live" : "Final").tag(LogMode.live)
-                Text("Boot").tag(LogMode.boot)
+                Text("Output").tag(LogMode.live)
+                Text("Startup").tag(LogMode.boot)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
 
-            if mode == .live {
-                Menu {
-                    ForEach(LogTail.allCases) { option in
-                        Button {
-                            tail = option
-                        } label: {
-                            if tail == option {
-                                Label(option.label, systemImage: "checkmark")
-                            } else {
-                                Text(option.label)
-                            }
-                        }
-                    }
-                } label: {
-                    Text(tail.label)
-                        .font(.caption)
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-                .help("How much history to load")
-            }
-
             Spacer()
 
-            Button {
-                search.isActive = true
-                searchFocused = true
-            } label: {
+            Button(action: find) {
                 Label("Search", systemImage: "magnifyingglass")
                     .labelStyle(.iconOnly)
             }
             .buttonStyle(.borderless)
             .help("Search Logs")
-            .keyboardShortcut("f", modifiers: .command)
 
-            if mode == .live && isRunning {
-                Toggle("Follow", isOn: $follow)
-                    .controlSize(.small)
-            }
+            Toggle("Follow", isOn: $follow)
+                .controlSize(.small)
+                .fixedSize()
+                .disabled(mode != .live || !isRunning)
 
             Menu {
-                Button("Copy All") { LogExporter.copyAll(buffer.entries) }
-                Button("Save…") { LogExporter.save(buffer.entries, suggestedName: "\(containerID).log") }
-                Divider()
-                Button("Clear") { buffer.clear() }
+                if mode == .live {
+                    Picker("Lines to Show", selection: $tail) {
+                        ForEach(LogTail.allCases) { Text($0.label).tag($0) }
+                    }
+                    Divider()
+                }
+                Group {
+                    Button("Copy All") { LogExporter.copyAll(buffer.entries) }
+                    Button("Save…") { LogExporter.save(buffer.entries, suggestedName: "\(containerID).log") }
+                    Button("Clear") { buffer.clear() }
+                }
+                .disabled(buffer.entries.isEmpty)
             } label: {
                 Label("More", systemImage: "ellipsis.circle")
                     .labelStyle(.iconOnly)
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
-            .help("Export or Clear")
-            .disabled(buffer.entries.isEmpty)
+            .help("More Actions")
         }
-        .padding(8)
+        .padding(.horizontal, 16)
+        .frame(height: 38)
+    }
+
+    private func find() {
+        search.isActive = true
+        searchFocused = true
     }
 
     private var streamKey: String { "\(containerID)|\(mode.rawValue)|\(tail.rawValue)|\(isRunning)" }

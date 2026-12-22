@@ -14,14 +14,31 @@ final class SystemController {
     nonisolated enum DaemonTransition: Sendable, Equatable {
         case starting
         case stopping
+        case restarting
     }
 
     private(set) var state: RuntimeState = .unknown
     private(set) var transition: DaemonTransition?
+
+    /// Shows one restart from the stop until everything that was running is back.
+    func restarting(_ operation: () async -> Void) async {
+        transition = .restarting
+        await operation()
+        transition = nil
+    }
+
+    /// How often the app started the system, which polling the state could miss.
+    @ObservationIgnored private(set) var startCount = 0
     private(set) var status: SystemStatus?
     private(set) var diskUsage: DiskUsage?
     private(set) var cliVersion: String?
     private(set) var versionWarning: String?
+
+    /// Status checks that failed in a row. A busy system can miss one.
+    @ObservationIgnored private var failedChecks = 0
+
+    /// Whether the system isn’t running because someone stopped it in this app.
+    @ObservationIgnored private(set) var wasStoppedHere = false
 
     private let client: any RuntimeClient
 
@@ -46,13 +63,15 @@ final class SystemController {
         do {
             let systemStatus = try await client.decode(SystemStatus.self, from: ["system", "status", "--format", "json"])
             status = systemStatus
+            failedChecks = 0
+            if systemStatus.isRunning { wasStoppedHere = false }
             if systemStatus.isRunning {
                 state = .running(version: cliVersion ?? "unknown")
-                evaluateCompatibility(apiServerVersion: systemStatus.apiServerVersion)
+                evaluateCompatibility(apiServerVersion: systemStatus.serverVersion)
                 await refreshDiskUsage()
             } else {
                 state = .daemonStopped
-                diskUsage = nil
+                if transition != .restarting { diskUsage = nil }
                 versionWarning = nil
             }
         } catch RuntimeError.binaryNotFound {
@@ -60,24 +79,25 @@ final class SystemController {
             status = nil
             diskUsage = nil
             versionWarning = nil
-        } catch RuntimeError.daemonNotRunning {
-            state = .daemonStopped
-            status = nil
-            diskUsage = nil
-            versionWarning = nil
         } catch {
+            failedChecks += 1
+            if case .running = state, failedChecks < 2 { return }
             state = .daemonStopped
             status = nil
-            diskUsage = nil
+            if transition != .restarting { diskUsage = nil }
+            versionWarning = nil
         }
     }
 
     /// `system start` returns while the daemon is still booting, so poll until it reports
     /// running before declaring success — surfacing an error any earlier is a false alarm.
+    /// Without the kernel flag a first start asks on stdin, which the app doesn't have, and fails.
     func start() async throws {
-        transition = .starting
-        defer { transition = nil }
-        _ = try await client.data(for: ["system", "start"])
+        let isRestart = transition == .restarting
+        if !isRestart { transition = .starting }
+        defer { if !isRestart { transition = nil } }
+        _ = try await client.data(for: ["system", "start", "--enable-kernel-install"])
+        startCount += 1
         let deadline = ContinuousClock.now + .seconds(15)
         while ContinuousClock.now < deadline {
             await refresh()
@@ -93,9 +113,19 @@ final class SystemController {
         )
     }
 
+    /// Whether the runtime was set up before, so starting it doesn’t download anything.
+    nonisolated static var hasInstalledKernel: Bool {
+        let kernels = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Application Support/com.apple.container/kernels")
+        return (try? FileManager.default.contentsOfDirectory(atPath: kernels.path))?.isEmpty == false
+    }
+
     func stop() async throws {
-        transition = .stopping
-        defer { transition = nil }
+        let isRestart = transition == .restarting
+        if !isRestart { transition = .stopping }
+        defer {
+            if !isRestart { transition = nil }
+            if case .running = state {} else { wasStoppedHere = true }
+        }
         _ = try await client.data(for: ["system", "stop"])
         let deadline = ContinuousClock.now + .seconds(5)
         while ContinuousClock.now < deadline {
@@ -121,7 +151,7 @@ final class SystemController {
         let apiMajorMinor = apiVersion.split(separator: ".").prefix(2).joined(separator: ".")
         versionWarning = cliMajorMinor == apiMajorMinor
             ? nil
-            : "Installed CLI \(cliVersion) and apiserver \(apiVersion) differ; some actions may misbehave."
+            : String(localized: "The container tool is version \(cliVersion), but version \(apiVersion) is still running. Restart the container system to use the new one.")
     }
 
     private nonisolated static func parseVersion(_ text: String) -> String? {

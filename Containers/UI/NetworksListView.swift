@@ -3,33 +3,36 @@ import SwiftUI
 struct NetworksListView: View {
     @Environment(AppModel.self) private var appModel
     @Environment(ContainerStore.self) private var containerStore
-    @State private var store = NetworkStore()
     @State private var searchText = ""
-    @State private var selection: Set<String> = []
-    @State private var showInspector = false
     @State private var showCreate = false
     @State private var pendingDeletion: [Network] = []
     @State private var confirmingPrune = false
 
     @AppStorage("pollInterval") private var pollIntervalRaw = PollInterval.standard.rawValue
 
+    private var store: NetworkStore { appModel.networks }
+
+    private var selection: Set<String> {
+        get { appModel.navigator.networkSelection }
+        nonmutating set { appModel.navigator.networkSelection = newValue }
+    }
+
     var body: some View {
         decoratedList
             .navigationTitle("Networks")
-            .searchable(text: $searchText, prompt: "Filter networks")
+            .areaSearch(text: $searchText, prompt: "Filter networks")
+            .itemInspector(hasSelection: !selection.isEmpty) { inspectorContent }
             .toolbar { toolbarContent }
             .task(id: pollIntervalRaw) { await store.poll(every: (PollInterval(rawValue: pollIntervalRaw) ?? .standard).secondary) }
-            .inspector(isPresented: $showInspector) {
-                inspectorContent
-                    .inspectorColumnWidth(min: 300, ideal: 340, max: 520)
-            }
-            .onChange(of: selection) { _, value in showInspector = value.count == 1 }
-        .onChange(of: store.networks) { _, items in
+            .newItemCommand("New Network…") { showCreate = true }
+            .refreshCommand { await store.refresh(surfacingErrors: true) }
+        .onChange(of: store.networks, initial: true) { _, items in
+            guard store.hasLoaded else { return }
             let trimmed = selection.intersection(Set(items.map(\.id)))
             if trimmed != selection { selection = trimmed }
         }
         .sheet(isPresented: $showCreate) { CreateNetworkSheet(store: store) }
-        .confirmationDialog(pendingDeletion.count == 1 ? "Delete this network?" : "Delete \(pendingDeletion.count) networks?", isPresented: deletionBinding) {
+        .confirmationDialog(pendingDeletion.count == 1 ? "Delete “\(pendingDeletion.first?.id ?? "")”?" : "Delete \(pendingDeletion.count) networks?", isPresented: deletionBinding) {
             Button("Delete", role: .destructive) {
                 let ids = pendingDeletion.map(\.id)
                 let attached = Dictionary(uniqueKeysWithValues: pendingDeletion.map { ($0.id, containersAttached($0)) })
@@ -37,12 +40,16 @@ struct NetworksListView: View {
                 Task { await store.delete(ids, attachedContainers: attached) }
             }
         } message: {
-            Text(pendingDeletion.count == 1 ? (pendingDeletion.first?.id ?? "") : "This permanently deletes \(pendingDeletion.count) networks.")
+            if pendingDeletion.contains(where: { $0.configuration.labels.keys.contains { $0.hasPrefix("com.docker.compose.") } }) {
+                Text("No data is lost. A stack creates its networks again when you relaunch it.")
+            } else {
+                Text("No data is lost.")
+            }
         }
-        .confirmationDialog("Remove all unused networks?", isPresented: $confirmingPrune) {
-            Button("Remove Unused Networks", role: .destructive) { Task { await store.prune() } }
+        .confirmationDialog("Delete all unused networks?", isPresented: $confirmingPrune) {
+            Button("Delete Unused Networks", role: .destructive) { Task { await store.prune() } }
         } message: {
-            Text("This permanently deletes every network with no attached containers.")
+            Text("This deletes every network that no container is attached to. No data is lost.")
         }
         .issueAlert(issueBinding) { remedy in
             Task { await appModel.perform(remedy) }
@@ -54,21 +61,23 @@ struct NetworksListView: View {
     }
 
     private var decoratedList: some View {
-        List(selection: $selection) {
-            ForEach(store.networks.filter { searchText.isEmpty || $0.configuration.name.localizedCaseInsensitiveContains(searchText) }) { network in
-                NetworkRow(network: network)
+        List(selection: Bindable(appModel.navigator).networkSelection) {
+            ForEach(filteredNetworks) { network in
+                NetworkRow(network: network, memberCount: containersAttached(network).count)
                     .tag(network.id)
                     .swipeActions(edge: .trailing) { deleteButton(network) }
             }
         }
+        .showsSelection(selection, hasLoaded: store.hasLoaded)
+        .itemMenu(isEmpty: selection.isEmpty) { networkMenu(selection) }
         .contextMenu(forSelectionType: String.self) { ids in
             networkMenu(ids)
         }
         .onDeleteCommand {
             let selected = store.networks.filter { selection.contains($0.id) && !$0.isBuiltin }
-            if !selected.isEmpty { pendingDeletion = selected }
+            if !selected.isEmpty { askToDelete(selected) }
         }
-        .appAnimation(store.networks)
+        .listAnimation(store.networks, hasLoaded: store.hasLoaded)
         .overlay { emptyState }
     }
 
@@ -77,16 +86,10 @@ struct NetworksListView: View {
         ToolbarItem {
             Button { showCreate = true } label: { Label("Create Network", systemImage: "plus") }
                 .help("Create Network…")
-                .keyboardShortcut("n", modifiers: .command)
-        }
-        ToolbarItem {
-            Button { showInspector.toggle() } label: { Label(showInspector ? "Hide Inspector" : "Show Inspector", systemImage: "sidebar.right") }
-                .help(showInspector ? "Hide Inspector" : "Show Inspector")
-                .keyboardShortcut("i", modifiers: [.command, .option])
         }
         ToolbarItem {
             Menu {
-                Button(role: .destructive) { confirmingPrune = true } label: { Label("Prune Unused Networks", systemImage: "trash") }
+                Button(role: .destructive) { confirmingPrune = true } label: { Label("Delete Unused Networks…", systemImage: "trash") }
             } label: {
                 Label("More", systemImage: "ellipsis.circle")
             }
@@ -97,18 +100,26 @@ struct NetworksListView: View {
     @ViewBuilder
     private var inspectorContent: some View {
         if selection.count == 1, let id = selection.first, let selected = store.networks.first(where: { $0.id == id }) {
-            NetworkDetailView(network: selected)
+            VStack(spacing: 0) {
+                DetailHeader(title: selected.configuration.name, subtitle: selected.isBuiltin ? String(localized: "Built-in") : "") {
+                    SymbolTile("network", color: .blue, size: 56)
+                } status: {
+                } actions: {
+                    if !selected.isBuiltin {
+                        Button(role: .destructive) { askToDelete([selected]) } label: { Label("Delete…", systemImage: "trash") }
+                    }
+                }
+                NetworkDetailView(network: selected)
+            }
         } else if selection.count > 1 {
             ContentUnavailableView("\(selection.count) Selected", systemImage: "network", description: Text("Select a single network to inspect it."))
-        } else {
-            ContentUnavailableView("No Selection", systemImage: "network", description: Text("Select a network to inspect it."))
         }
     }
 
     @ViewBuilder
     private func deleteButton(_ network: Network) -> some View {
         if !network.isBuiltin {
-            Button(role: .destructive) { pendingDeletion = [network] } label: { Label("Delete", systemImage: "trash") }
+            Button(role: .destructive) { askToDelete([network]) } label: { Label("Delete", systemImage: "trash") }
         }
     }
 
@@ -116,10 +127,12 @@ struct NetworksListView: View {
     private func networkMenu(_ ids: Set<String>) -> some View {
         let deletable = store.networks.filter { ids.contains($0.id) && !$0.isBuiltin }
         if !deletable.isEmpty {
-            Button(role: .destructive) { pendingDeletion = deletable } label: {
-                Label(deletable.count == 1 ? "Delete" : "Delete \(deletable.count)", systemImage: "trash")
-            }
+            DeleteMenuButton(deletable.count == 1 ? String(localized: "Delete…") : String(localized: "Delete \(deletable.count)…")) { askToDelete(deletable) }
         }
+    }
+
+    private var filteredNetworks: [Network] {
+        store.networks.filter { searchText.isEmpty || $0.configuration.name.localizedCaseInsensitiveContains(searchText) }
     }
 
     @ViewBuilder
@@ -139,6 +152,17 @@ struct NetworksListView: View {
                     KeyboardHint(label: "Settings", keys: "⌘,"),
                 ]
             )
+        } else if filteredNetworks.isEmpty, !searchText.isEmpty {
+            ContentUnavailableView.search(text: searchText)
+        }
+    }
+
+    /// One that is in use can't go, so say that instead of asking.
+    private func askToDelete(_ items: [Network]) {
+        if items.count == 1, let item = items.first, case let users = containersAttached(item), !users.isEmpty {
+            store.issue = .networkInUse(item.configuration.name, attachedTo: users)
+        } else {
+            pendingDeletion = items
         }
     }
 
@@ -153,68 +177,52 @@ struct NetworksListView: View {
 
 struct NetworkRow: View {
     let network: Network
+    let memberCount: Int
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "network")
-                .foregroundStyle(.tint)
-                .font(.title3)
-                .accessibilityHidden(true)
+            SymbolTile("network", color: .blue)
             VStack(alignment: .leading, spacing: 2) {
                 Text(network.configuration.name).font(.headline)
-                Text(network.status?.ipv4Subnet ?? network.configuration.mode)
-                    .font(.caption)
+                Text(members)
+                    .font(.callout)
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            if network.isBuiltin {
-                StatusBadge(text: "Built-in", tint: .gray)
-            }
+            if network.isBuiltin { TagLabel("Built-in") }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 5)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(network.configuration.name)
-        .accessibilityValue(network.isBuiltin ? "Built-in" : (network.status?.ipv4Subnet ?? network.configuration.mode))
+        .accessibilityValue(network.isBuiltin ? String(localized: "\(members), built-in") : members)
+    }
+
+    private var members: String {
+        switch memberCount {
+        case 0: String(localized: "No containers")
+        case 1: String(localized: "1 container")
+        default: String(localized: "\(memberCount) containers")
+        }
     }
 }
 
 struct NetworkDetailView: View {
     let network: Network
-    @Environment(AppModel.self) private var appModel
     @Environment(ContainerStore.self) private var containerStore
 
     var body: some View {
         Form {
-            Section {
-                LabeledContent("ID", value: network.id)
-                LabeledContent("Name", value: network.configuration.name)
-                LabeledContent("Mode", value: network.configuration.mode)
-                LabeledContent("Plugin", value: network.configuration.plugin)
-                LabeledContent("Created", value: DateText.relative(network.configuration.creationDate))
-            }
-            Section("Members") {
+            Section("Containers") {
                 let members = UsageIndex.containersAttached(network.configuration.name, in: containerStore.containers)
                 if members.isEmpty {
-                    Text("No containers attached")
-                        .foregroundStyle(.secondary)
+                    Text("No containers").foregroundStyle(.secondary)
                 } else {
-                    ForEach(members) { container in
-                        Button {
-                            appModel.navigator.area = .containers
-                            appModel.navigator.containerSelection = [container.id]
-                        } label: {
-                            HStack(spacing: 8) {
-                                Circle()
-                                    .fill(container.status?.state == "running" ? Color.green : Color.gray)
-                                    .frame(width: 8, height: 8)
-                                    .accessibilityHidden(true)
-                                Text(container.id)
-                            }
-                        }
-                        .buttonStyle(.link)
-                        .accessibilityLabel("Show \(container.id) in Containers")
-                    }
+                    ForEach(members) { ContainerLink(container: $0) }
                 }
+            }
+            Section {
+                DateRow("Created", network.configuration.creationDate)
+                LabeledContent("Internet access", value: network.configuration.mode == "hostOnly" ? String(localized: "No, private") : String(localized: "Yes"))
             }
             if let status = network.status {
                 Section("Addressing") {
@@ -233,12 +241,12 @@ struct NetworkDetailView: View {
         }
         .formStyle(.grouped)
         .textSelection(.enabled)
-        .navigationTitle(network.configuration.name)
     }
 }
 
 struct CreateNetworkSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var appModel
     let store: NetworkStore
 
     @State private var name = ""
@@ -249,32 +257,34 @@ struct CreateNetworkSheet: View {
     @State private var error: String?
 
     var body: some View {
-        NavigationStack {
+        TitledSheet(Text("Create Network")) {
             Form {
-                Section("Network") {
-                    TextField("Name", text: $name, prompt: Text("my-network"))
-                    TextField("Subnet", text: $subnet, prompt: Text("10.10.0.0/24 (optional)"))
-                    TextField("IPv6 subnet", text: $subnetV6, prompt: Text("optional"))
-                    Toggle("Host-only (internal)", isOn: $internalOnly)
-                }
-                if let error {
-                    Section {
-                        Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                Section {
+                    NameField(name: $name, prompt: Text("my-network"), problem: problem)
+                    TextField("Subnet", text: $subnet, prompt: Text("Chosen for you"))
+                    TextField("IPv6 subnet", text: $subnetV6, prompt: Text("Chosen for you"))
+                    Toggle(isOn: $internalOnly) {
+                        Text("Private")
+                        Text("Containers reach each other and this Mac, but not the internet")
                     }
                 }
             }
             .formStyle(.grouped)
-            .navigationTitle("Create Network")
+            .disabled(isCreating)
+            .errorBar(error)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(isCreating) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(isCreating ? "Creating…" : "Create") { Task { await create() } }
-                        .disabled(name.isEmpty || isCreating)
+                    WorkingButton("Create", while: "Creating…", isWorking: isCreating) { Task { await create() } }
+                        .disabled(name.isEmpty || problem != nil || isCreating)
                 }
             }
         }
-        .frame(minWidth: 440, minHeight: 320)
+        .frame(width: 440, height: 380)
+        .interactiveDismissDisabled(isCreating)
     }
+
+    private var problem: String? { ItemName.network.problem(with: name, existing: isCreating ? [] : Set(store.networks.map(\.id))) }
 
     private func create() async {
         isCreating = true
@@ -282,6 +292,7 @@ struct CreateNetworkSheet: View {
         do {
             try await store.create(name: name, subnet: subnet, subnetV6: subnetV6, internalOnly: internalOnly)
             dismiss()
+            appModel.navigator.networkSelection = [name]
         } catch {
             self.error = (error as? RuntimeError)?.localizedMessage ?? error.localizedDescription
             isCreating = false

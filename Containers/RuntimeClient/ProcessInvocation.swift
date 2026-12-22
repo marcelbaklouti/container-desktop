@@ -14,7 +14,11 @@ nonisolated final class ProcessInvocation: @unchecked Sendable {
     private let input: Data?
     private let inputPipe: Pipe?
 
-    init(executableURL: URL, arguments: [String], input: Data? = nil, environment: [String: String]? = nil) {
+    /// `inputFile` and `outputFile` connect the process to files directly, for data too large to hold in memory.
+    init(
+        executableURL: URL, arguments: [String], input: Data? = nil, environment: [String: String]? = nil,
+        inputFile: FileHandle? = nil, outputFile: FileHandle? = nil
+    ) {
         self.input = input
         let pipe: Pipe? = input == nil ? nil : Pipe()
         self.inputPipe = pipe
@@ -26,9 +30,15 @@ nonisolated final class ProcessInvocation: @unchecked Sendable {
         if let pipe {
             process.standardInput = pipe
         } else {
-            process.standardInput = FileHandle.nullDevice
+            process.standardInput = inputFile ?? FileHandle.nullDevice
         }
-        process.standardOutput = standardOutputPipe
+        if let outputFile {
+            process.standardOutput = outputFile
+            // Nothing writes to the pipe then, so its reader has to see the end right away.
+            try? standardOutputPipe.fileHandleForWriting.close()
+        } else {
+            process.standardOutput = standardOutputPipe
+        }
         process.standardError = standardErrorPipe
     }
 
@@ -89,15 +99,17 @@ nonisolated final class ProcessInvocation: @unchecked Sendable {
         }
     }
 
-    func stream() -> AsyncThrowingStream<String, any Error> {
+    func stream(includingStandardError: Bool = false) -> AsyncThrowingStream<String, any Error> {
         AsyncThrowingStream { continuation in
             let output = LineAccumulator()
+            let errorOutput = LineAccumulator()
             let errorBuffer = OutputBuffer()
             let gate = CompletionGate(required: 3)
             let termination = TerminationBox()
 
             let complete: @Sendable () -> Void = {
                 if let trailing = output.flush() { continuation.yield(trailing) }
+                if includingStandardError, let trailing = errorOutput.flush() { continuation.yield(trailing) }
                 let outcome = termination.outcome
                 switch outcome.reason {
                 case .uncaughtSignal:
@@ -105,12 +117,13 @@ nonisolated final class ProcessInvocation: @unchecked Sendable {
                 case .exit where outcome.status == 0:
                     continuation.finish()
                 default:
-                    let message = String(decoding: errorBuffer.standardErrorData, as: UTF8.self)
+                    var message = String(decoding: errorBuffer.standardErrorData, as: UTF8.self)
                         .trimmingCharacters(in: .whitespacesAndNewlines)
-                    continuation.finish(throwing: RuntimeError.commandFailed(
-                        arguments: outcome.arguments,
-                        exitCode: outcome.status,
-                        message: message))
+                    // The rest was already shown as progress.
+                    if includingStandardError, let start = message.range(of: "\nError:", options: .backwards) {
+                        message = String(message[message.index(after: start.lowerBound)...])
+                    }
+                    continuation.finish(throwing: ContainerCLI.failure(arguments: outcome.arguments, exitCode: outcome.status, output: message))
                 }
             }
 
@@ -130,6 +143,9 @@ nonisolated final class ProcessInvocation: @unchecked Sendable {
                     if gate.signal() { complete() }
                 } else {
                     errorBuffer.appendStandardError(chunk)
+                    if includingStandardError {
+                        for line in errorOutput.append(chunk) { continuation.yield(line) }
+                    }
                 }
             }
             process.terminationHandler = { finishedProcess in

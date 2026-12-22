@@ -47,6 +47,7 @@ private struct HelpTopicView: View {
                     VStack(alignment: .leading, spacing: 7) {
                         Text(section.heading)
                             .font(.title3.weight(.semibold))
+                            .accessibilityAddTraits(.isHeader)
                         Text(section.body)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -70,11 +71,11 @@ extension HelpTopic {
             systemImage: "hand.wave",
             sections: [
                 .init(heading: "What Container Desktop is",
-                      body: "Container Desktop is a native macOS interface for Apple’s container runtime. It manages containers, images, networks, volumes, and virtual machines by driving the container command-line tool, so anything you do here matches what the tool does in Terminal."),
+                      body: "Container Desktop is a native Mac app for Apple’s container runtime. It drives the container command-line tool, so everything you do here matches what the tool does in Terminal."),
                 .init(heading: "Installing the runtime",
-                      body: "If the container tool isn’t installed, the start screen offers to download and install Apple’s official, signed release for you, with a single administrator prompt. You can also install it yourself from github.com/apple/container."),
+                      body: "If the container tool isn’t installed, the start screen downloads Apple’s official, signed release and installs it after one administrator prompt. You can also install it yourself from github.com/apple/container."),
                 .init(heading: "Starting the system",
-                      body: "Containers run under a background system service that keeps them alive even when this app is closed. Use “Start Container System” on the start screen, or Start from the menu bar, to bring it up."),
+                      body: "Containers run under a background service that keeps them alive when this app is closed. Container Desktop starts it when the app opens; turn that off in Settings → General. The foot of the sidebar always shows whether the system is running, with its CPU and memory. Click it to open System."),
             ]
         ),
         HelpTopic(
@@ -83,15 +84,17 @@ extension HelpTopic {
             systemImage: "shippingbox",
             sections: [
                 .init(heading: "Running a container",
-                      body: "Click the + (Run Container) button to choose an image and set ports, environment variables, volumes, and resources. Give it a Project name to group it with related containers."),
-                .init(heading: "Lifecycle",
-                      body: "Right-click any container to Start, Stop, Restart, Kill, or Delete it. Select several with ⌘-click or ⇧-click to act on them together, or use Start All and Stop All in a Compose project’s group header to bring a whole stack up or down. Quitting Container Desktop does not stop your containers — they keep running under the system service until you stop them or the service."),
-                .init(heading: "Logs, stats, and a shell",
-                      body: "Select a container to open the inspector, then switch tabs to follow live logs, watch CPU and memory charts, or open an interactive terminal inside the container. Logs are searchable (⌘F) with match navigation (⌘G), can load just the recent tail or everything, and can be copied or saved to a file. A stopped container shows the final logs from its last run."),
-                .init(heading: "Duplicate and copy as a command",
-                      body: "Right-click a container to Duplicate it — the Run sheet opens prefilled with its settings, ports, volumes, and resources, ready to tweak. Copy Run Command puts the complete container run command on the clipboard, ready to paste into Terminal or share."),
-                .init(heading: "Published ports",
-                      body: "Ports appear in the inspector. Click a port to open it in your browser, or copy its address. Running rows offer the same “Open” action in their context menu."),
+                      body: "Click + and choose Run Container, or press ⌘N. Enter an image name, or paste a whole docker run command and the sheet fills itself in. For well-known images such as postgres, Fill In adds the port, a volume, and a password. If a port is taken, the sheet offers a free one."),
+                .init(heading: "Starting and stopping",
+                      body: "Each row has a Start or Stop button. Right-click for everything else, and select several containers to act on them together. Quitting Container Desktop doesn’t stop your containers."),
+                .init(heading: "Logs, stats, files, and a shell",
+                      body: "Select a container and switch tabs in the inspector: live logs with search, CPU and memory charts, its files, or a terminal. A stopped container shows the logs of its last run."),
+                .init(heading: "Files",
+                      body: "The Files tab lists what’s inside a container. Drag files in from Finder, save them to your Mac, or open a text file, edit it, and press ⌘S to write it back."),
+                .init(heading: "Restart policies and health checks",
+                      body: "Choose both in the Run sheet, or set them in a Compose file. Apple’s runtime has neither, so Container Desktop does the work: it restarts and checks containers while the app is open, including when only the menu bar item is showing."),
+                .init(heading: "Duplicate, copy, and save",
+                      body: "Duplicate opens the Run sheet with a container’s settings filled in. Copy Run Command puts the full command on the clipboard. Save as Image keeps the current state of a container as a new image."),
             ]
         ),
         HelpTopic(
@@ -100,13 +103,13 @@ extension HelpTopic {
             systemImage: "rectangle.3.group",
             sections: [
                 .init(heading: "One app, one unit",
-                      body: "A stack is a whole app — several containers described by one compose file, managed together. The Stacks area lists each one with its services, live CPU and memory, and a single badge for the whole stack. Start, stop, or restart everything at once, or drill into a single service."),
+                      body: "A stack is a whole app: several containers described by one Compose file. Start, stop, or restart everything at once, or work with a single service."),
                 .init(heading: "Launching a stack",
-                      body: "Click + in Stacks (or ⌘N there) and pick a docker-compose.yml. Container Desktop creates the named volumes and a project network, builds services that declare build: — starting the builder automatically when needed — and starts everything in dependency order with live progress."),
+                      body: "Click + in Stacks, press ⇧⌘N, or drop a Compose file on the Stacks list. Container Desktop creates the volumes and networks, downloads or builds the images with progress for each service, and starts everything in dependency order. Cancel stops at once and leaves what’s already running alone."),
                 .init(heading: "Combined logs",
-                      body: "The stack inspector’s Logs tab merges every service’s output into one live view, each line prefixed with its service in a stable color. Click a chip to hide a service, Option-click to show only it, search with ⌘F, and open the whole thing in its own window with ⇧⌘L. Lines appear in arrival order — the runtime doesn’t timestamp them."),
-                .init(heading: "Relaunching and the compose file",
-                      body: "Stacks remember the compose file they were launched from — including stacks migrated from Docker — so Relaunch Stack re-reads the file and recreates every service, and Open Compose File jumps straight to it in Finder. Deleting a stack removes its containers but keeps volumes and the network."),
+                      body: "The Logs tab merges the output of every service, each in its own color. Click a chip to hide a service, or Option-click to show only that one. Press ⇧⌘L to open the logs in their own window."),
+                .init(heading: "Relaunching and deleting",
+                      body: "A stack remembers its Compose file, so Relaunch Stack reads the file again and replaces each service once its new image is ready. Deleting a stack keeps its volumes unless you choose Delete Stack and Volumes."),
             ]
         ),
         HelpTopic(
@@ -115,11 +118,11 @@ extension HelpTopic {
             systemImage: "doc.text",
             sections: [
                 .init(heading: "What’s supported",
-                      body: "Services with image: or build: (context, dockerfile, args, and target), ports in short and long form, environment lists and maps with ${VARIABLE} interpolation and a sibling .env file, named volumes, labels, and depends_on ordering."),
-                .init(heading: "Services that build",
-                      body: "Services with a build: section are built automatically — the builder starts on its own when needed, the image is tagged the Compose way, and the build streams its progress right in the launch sheet. If a build fails, only that service and the ones that depend on it are held back."),
-                .init(heading: "Grouping and totals",
-                      body: "Containers are grouped by their Compose project in the Containers area too. Each group header shows the combined CPU and memory of its running services, and group Start All/Stop All buttons."),
+                      body: "Images and builds, ports, volumes and bind mounts, networks and aliases, environment and env_file, variables with a .env file, profiles, extends, include, override files, depends_on with conditions, health checks, restart policies, file-based secrets and configs, and CPU and memory limits."),
+                .init(heading: "What isn’t",
+                      body: "Each container is its own small virtual machine. There is no Docker socket, no sharing the Mac’s network or another container’s, no GPUs or Mac devices, and one container per service. The launch sheet lists every setting it can’t apply before anything starts."),
+                .init(heading: "Reaching other services",
+                      body: "Services find each other by name, as they do in Docker. Use host.docker.internal to reach a server on your Mac."),
             ]
         ),
         HelpTopic(
@@ -127,12 +130,12 @@ extension HelpTopic {
             title: "Migrate from Docker",
             systemImage: "shippingbox.and.arrow.backward",
             sections: [
-                .init(heading: "Moving over in one click",
-                      body: "If Docker is installed, “Migrate from Docker” appears in the Containers toolbar. It lists every Docker container grouped by Compose project — running ones preselected — and moves the ones you choose: the image, the settings, and the data in named volumes all come along."),
+                .init(heading: "Moving over",
+                      body: "In Containers, click + and choose Migrate from Docker. Pick the containers you want: images, settings, restart policies, and the data in named volumes come along, and Compose projects stay grouped. Volumes that no container uses can come along too. Docker needs to be running so its data can be read."),
                 .init(heading: "Your Docker containers are safe",
-                      body: "A container’s Docker original is stopped only after its copy here starts successfully, and it is never deleted — if starting fails, the original is started again automatically. Docker must be running during the migration so its data can be read."),
+                      body: "An original is stopped just before its data is copied, so nothing is lost in between, and it’s never deleted. If the copy doesn’t start, the original runs again."),
                 .init(heading: "What doesn’t carry over",
-                      body: "Apple’s runtime has no restart policies and doesn’t share Docker’s custom networks, so those are dropped — each migrated container lists exactly what changed. Compose project labels carry over, so your stacks stay grouped."),
+                      body: "Settings that Apple’s runtime has no equivalent for are left out, and each container lists what changed. Docker and Container Desktop can’t use the same port at the same time, so keep the originals stopped while you work here."),
             ]
         ),
         HelpTopic(
@@ -140,10 +143,14 @@ extension HelpTopic {
             title: "Images",
             systemImage: "square.stack.3d.up",
             sections: [
-                .init(heading: "Pulling and building",
-                      body: "Pull a pre-built image by reference, or Build one from a Dockerfile with live build output. Import and Export move images as .tar archives."),
-                .init(heading: "Size, usage, and history",
-                      body: "Each image shows its size and an “In Use” badge when a container references it. The inspector’s History section lists the build steps. Prune, in the More (⋯) menu, removes every image no container uses."),
+                .init(heading: "Downloading",
+                      body: "Click Download Image to browse popular images or search Docker Hub. Get downloads an image, and the same button then says Run. Open an image to see its size, when it was updated, and its other versions. Downloads continue when you close the sheet."),
+                .init(heading: "Other registries",
+                      body: "Type a full name such as ghcr.io/owner/app to download from any registry. Sign in under Registries first if the image is private."),
+                .init(heading: "Building and sharing",
+                      body: "Build an image from a Dockerfile, push it to a registry, or export it to a file. Building starts the builder when it’s needed."),
+                .init(heading: "Freeing up space",
+                      body: "Each row shows which container uses the image. Delete Unused Images, in the More menu, deletes the rest. System → Free Up Space shows what images, containers, and volumes would give back before you decide."),
             ]
         ),
         HelpTopic(
@@ -152,31 +159,33 @@ extension HelpTopic {
             systemImage: "network",
             sections: [
                 .init(heading: "Networks",
-                      body: "Create networks to isolate groups of containers so they can reach each other by name. The built-in default network can’t be removed."),
+                      body: "Put related containers on their own network to keep them apart from the rest. Containers on the same network reach each other by name while Container Desktop is open. The built-in network can’t be removed."),
                 .init(heading: "Volumes",
-                      body: "Volumes store data that outlives a container. Each row shows real disk usage against the allocated size, plus an In Use badge, and the inspector names the containers mounting it — click one to jump there. Deleting a volume permanently deletes its data — this can’t be undone."),
+                      body: "Volumes keep data when a container is deleted. Select one to see what it holds in the Files tab and which containers use it."),
+                .init(heading: "Backing up",
+                      body: "Back Up saves a volume to a file, and Restore a Backup, in the More menu, turns that file into a volume again. Duplicate makes a copy to experiment with. Deleting a volume deletes its data, which can’t be undone."),
             ]
         ),
         HelpTopic(
             id: "machines",
-            title: "Machines",
+            title: "Machines & Kubernetes",
             systemImage: "server.rack",
             sections: [
-                .init(heading: "Virtual machines",
-                      body: "Machines are the Linux virtual machines that host your containers. Create additional machines with a custom image, CPU, and memory; set a default; open a shell; or edit a machine’s settings."),
+                .init(heading: "Machines",
+                      body: "A machine is a complete Linux system that keeps its state, with your home folder available inside. Use one as a Linux workstation. Containers don’t run in machines; each has its own lightweight virtual machine."),
+                .init(heading: "Kubernetes",
+                      body: "Create a cluster to try your manifests on your Mac. Container Desktop adds it to kubectl, and can share the images on this Mac with it. A cluster can’t be stopped and started again, only deleted."),
             ]
         ),
         HelpTopic(
             id: "dns",
-            title: "DNS & Hostnames",
+            title: "DNS & Registries",
             systemImage: "globe",
             sections: [
-                .init(heading: "Local DNS domains",
-                      body: "In System, create a local DNS domain. This needs administrator approval because it changes how your Mac resolves names. Containers started with that domain become reachable at <name>.<domain>."),
-                .init(heading: "Container hostnames",
-                      body: "Choose a DNS domain in the Run sheet to give a container a hostname. Its inspector then shows a copyable hostname you can open directly in the browser."),
+                .init(heading: "Local domains",
+                      body: "Add a domain in System to reach containers at name.domain from your Mac. macOS asks for an administrator, because this changes how your Mac looks up names. Then choose the domain in the Run sheet."),
                 .init(heading: "Registries",
-                      body: "Log in to a registry under Registries to pull and push private images. Your password is handled securely by the container tool and never passed on the command line."),
+                      body: "Sign in under Registries to download and push private images. The container tool stores your password in the keychain."),
             ]
         ),
         HelpTopic(
@@ -185,9 +194,11 @@ extension HelpTopic {
             systemImage: "menubar.rectangle",
             sections: [
                 .init(heading: "Menu bar",
-                      body: "The menu bar item shows the running-container count and the combined CPU and memory, with quick Stop, Restart, and Open actions per container, plus Start and Stop for the system. It stays available even when the main window is closed."),
+                      body: "The menu bar item shows what’s running, with Stop, Restart, and Open for each container and one button to stop a whole stack. It stays when you close the main window."),
                 .init(heading: "Notifications",
-                      body: "Container Desktop can notify you when a container exits unexpectedly or when the system stops. Turn these on or off in Settings → Notifications."),
+                      body: "Container Desktop can tell you when a container exits unexpectedly or the system stops. Choose which in Settings → Notifications."),
+                .init(heading: "Shortcuts app",
+                      body: "Build shortcuts that start, stop, restart, or list containers, or that start and stop the container system."),
             ]
         ),
         HelpTopic(
@@ -195,23 +206,23 @@ extension HelpTopic {
             title: "Updates",
             systemImage: "arrow.down.circle",
             sections: [
-                .init(heading: "App updates install themselves",
-                      body: "Container Desktop checks for its own updates daily, downloads them in the background, and verifies the developer signature before anything is installed. When one is ready, “Restart to Update” appears in the menu bar and in Settings → Updates — the app never restarts on its own. Automatic downloads and update notifications can be turned off in Settings."),
-                .init(heading: "Keeping the runtime current",
-                      body: "Container Desktop’s version tracks the container runtime release it’s built for. System → Software Update shows the latest release from Apple and installs verified updates after an administrator prompt — Container Desktop only accepts packages signed and notarized by Apple."),
+                .init(heading: "Container Desktop",
+                      body: "The app checks for updates daily, downloads them in the background, and verifies the developer’s signature. It never restarts on its own: choose Restart to Update when it suits you."),
+                .init(heading: "The container runtime",
+                      body: "System shows when Apple releases a new version. Updating stops the system, installs Apple’s signed package after an administrator prompt, and starts the system again."),
             ]
         ),
         HelpTopic(
             id: "shortcuts",
-            title: "Selection & Shortcuts",
+            title: "Keyboard Shortcuts",
             systemImage: "command",
             sections: [
-                .init(heading: "Selecting several at once",
-                      body: "Every list — containers, images, networks, volumes, machines, and registry logins — supports multiple selection. Click an item, then ⌘-click to add others or ⇧-click to extend the range, and right-click to apply one action to all of them. The menu only shows actions that fit the selection, so you’ll see Stop only when something selected is running."),
-                .init(heading: "Acting on a whole stack",
-                      body: "Containers are grouped by their Compose project. Each group header has Start All and Stop All, so an entire stack goes up or down without selecting its containers one by one."),
-                .init(heading: "Keyboard shortcuts",
-                      body: "⌘1 through ⌘9 jump between areas. ⌘N is each area’s primary action — Run Container, Launch Stack, Pull an image, Create, or Log In — and ⇧⌘N launches a stack from Containers. ⌘R refreshes, ⌥⌘I toggles the inspector, and ⌘⌫ deletes the selection after a confirmation. In logs, ⌘F searches, ⌘G and ⇧⌘G step through matches, and ⇧⌘L opens a stack’s logs in their own window. ⌘, opens Settings and ⌘? opens this Help."),
+                .init(heading: "Everywhere",
+                      body: "⌘K goes to any container, stack, image, volume, or network by name. ⌘1 to ⌘9 and ⌘0 switch areas. ⌘N creates in the current area, ⇧⌘N launches a stack, ⌘R refreshes, ⌘F searches, ⌥⌘I shows or hides the inspector, and ⌘⌫ deletes the selection after asking. The Actions menu has everything the selection can do."),
+                .init(heading: "Logs",
+                      body: "⌘F searches, ⌘G and ⇧⌘G step through the matches, and ⇧⌘L opens a stack’s logs in their own window."),
+                .init(heading: "Selecting several",
+                      body: "⌘-click adds an item and ⇧-click extends the range. Right-click to act on all of them; the menu shows only what fits the selection."),
             ]
         ),
     ]
