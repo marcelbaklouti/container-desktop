@@ -52,12 +52,18 @@
   html {
     scroll-behavior: auto;
   }
+  /* Fades and colors stay. Only what moves is dropped. */
   *,
   ::before,
   ::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    transition-property: color, background-color, border-color, opacity !important;
+  }
+  .reveal {
+    transform: none !important;
+  }
+  .hero-glow,
+  .marquee-track {
+    animation: none !important;
   }
 }
 
@@ -83,17 +89,36 @@
 }
 
 .faq-item summary {
-  transition: color 0.2s var(--ease-apple);
+  transition: color 150ms ease;
 }
 
 .faq-item[open] summary {
   color: var(--color-accent-soft);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .terminal-caret {
-    animation: none;
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item {
+    interpolate-size: allow-keywords;
   }
+  .faq-item::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 250ms var(--ease-apple),
+      content-visibility 250ms allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    height: auto;
+  }
+}
+
+.hero-glow {
+  animation: glow-breathe 9s ease-in-out infinite;
+}
+
+@keyframes glow-breathe {
+  0%, 100% { opacity: 0.5; transform: translateY(0); }
+  50% { opacity: 0.8; transform: translateY(-16px); }
 }
 
 .split-line {
@@ -101,14 +126,11 @@
 }
 
 .hero-scene {
-  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
-  mask-image: linear-gradient(to bottom, black 55%, transparent 96%);
-  animation: scene-in 1.6s var(--ease-apple) both;
-}
-
-@keyframes scene-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  /* Fades out toward the screenshot, and stays dim behind the text so that no bright cube makes it hard to read. */
+  mask-image:
+    linear-gradient(to bottom, black 55%, transparent 96%),
+    radial-gradient(ellipse 44rem 38rem at 50% 24rem, rgb(0 0 0 / 0.25) 55%, black);
+  mask-composite: intersect;
 }
 
 @keyframes marquee-scroll {
@@ -120,16 +142,9 @@
   animation: marquee-scroll 36s linear infinite;
 }
 
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
-  .hero-scene {
-    animation: none;
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
   }
 }
 

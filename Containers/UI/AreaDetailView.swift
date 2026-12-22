@@ -21,6 +21,8 @@ struct AreaDetailView: View {
             BuilderView()
         case .machines:
             MachinesListView()
+        case .kubernetes:
+            ClustersListView()
         case .registries:
             RegistriesListView()
         }

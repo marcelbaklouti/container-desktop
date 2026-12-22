@@ -33,7 +33,7 @@ export function FAQ() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden
-                    className="shrink-0 text-fg-faint transition-transform duration-300 group-open:rotate-45"
+                    className="shrink-0 text-fg-faint transition-transform duration-250 ease-apple group-open:rotate-45"
                   >
                     <path d="M12 5v14M5 12h14" />
                   </svg>

@@ -6,7 +6,7 @@
 
 **The Apple container GUI for your Mac.**
 
-A native macOS app for [Apple's `container` runtime](https://github.com/apple/container): run, inspect, and manage containers, images, volumes, networks, and machines, launch whole Compose stacks, migrate from Docker in one click, and watch live stats, all from a clean SwiftUI app.
+A native macOS app for [Apple's `container` runtime](https://github.com/apple/container): run, inspect, and manage containers, images, volumes, networks, and machines, launch whole Compose stacks, browse and edit the files inside a container, and bring your containers over from Docker with their data.
 
 ![macOS 26 Tahoe+](https://img.shields.io/badge/macOS-26%20Tahoe%2B-1d1d1f?logo=apple&logoColor=white)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-0a84ff)
@@ -28,7 +28,8 @@ Apple's `container` runtime is fast and native, but it ships as a command-line t
 Compose projects are not just labels here. Stacks are their own area in the sidebar: every project is one unit you can start, stop, and relaunch together, with per-service status at a glance.
 
 - **Combined logs** stream from every service into one view, color-coded per service, with filtering, search, and a pop-out window.
-- **Launch any compose file**: named volumes, project networks, dependency order, `build:` sections, variable interpolation with `.env`, and per-service progress.
+- **Launch your compose file**: volumes, networks, dependency order, `build:` sections, profiles, `include`, `extends`, health checks, and variables from `.env`, with progress per service.
+- **Services find each other by name**, as they do in Docker.
 - **Docker-parity labels** mean stacks you started elsewhere group correctly too.
 
 <p align="center">
@@ -37,47 +38,62 @@ Compose projects are not just labels here. Stacks are their own area in the side
 
 ## Leave Docker in an afternoon
 
-One click moves your containers over: images, settings, and the data in your volumes. Container Desktop reads your Docker Desktop setup, lets you pick what moves (per container or per stack), and recreates everything on Apple's runtime. The originals stay in Docker, stopped but never deleted, so there is nothing to undo.
+Pick the containers or whole stacks you want, and Container Desktop recreates them on Apple's runtime with their images, settings, and the data in their volumes. Each original stops before its data is copied, so a database arrives in one piece. If anything goes wrong, the original runs in Docker again. Nothing in Docker is ever deleted.
 
 <p align="center">
   <img src="landing/public/screens/Migration.png" width="900" alt="The migration sheet listing Docker containers ready to move" />
 </p>
 
+## A Finder for the inside of your containers
+
+Open any running container and look around as you would on your Mac. Folders unfold in place, columns sort, and a dot marks what changed since the image was built. Edit a config file and save it, press Space for Quick Look, or drag files in and out. Volumes open the same way.
+
+<p align="center">
+  <img src="landing/public/screens/Files.png" width="760" alt="The Files tab of a container window with changed files marked" />
+</p>
+
 ## Everything you can do
 
-- **Containers**: run with a full options sheet (ports, volumes, environment, networks, resources, and Intel images via Rosetta), inspect, duplicate into a prefilled Run sheet, or copy any container as a `container run` command. Searchable logs with follow and save, live CPU and memory charts, an embedded terminal, and file copy in and out.
-- **Images**: pull by reference, build from a Dockerfile with live output, tag, push to any registry you are signed into, import and export tar archives, view history, and prune with confidence, because every image shows whether a container actually uses it.
-- **Networks and volumes**: create and delete, see real on-disk usage, and cross-references that show exactly which containers use what.
-- **Machines**: the Linux VMs behind your containers, on screen. Create them with the CPU, memory, and image you want, set a default, resize later, and drop into a shell.
+- **Containers**: run with a full options sheet (ports, volumes, environment, networks, resources, and Intel images via Rosetta), inspect, duplicate into a prefilled Run sheet, or copy any container as a `container run` command. Paste a `docker run` command to fill in the sheet. Searchable logs with follow and save, live charts, a terminal, restart policies, and health checks.
+- **Images**: search Docker Hub and choose a version, or pull by reference, build from a Dockerfile with live output, tag, push to any registry you are signed into, import and export tar archives, view history, and prune with confidence, because every image shows whether a container actually uses it.
+- **Networks and volumes**: see real on-disk usage and exactly which containers use what. Browse, copy, back up, and restore volumes.
+- **Machines**: complete, persistent Linux systems next to your containers. Create them with the CPU, memory, and image you want, change them later, and open a shell.
+- **Kubernetes**: create a local cluster (needs `container` 1.8 or later).
 - **Registries**: sign in once to pull and push private images.
 - **Builder**: the build VM on screen, with status and one-click stop and start. Image builds boot it automatically when needed.
-- **System**: daemon start and stop, local DNS domains so containers are reachable at `name.domain`, disk usage, and kernel management.
+- **System**: daemon start and stop, local DNS domains so containers are reachable at `name.domain`, disk usage with a clear list of what can be freed, defaults for new containers, and the system log.
 - **Menu bar and notifications**: live summary, quick actions per stack and container while the main window stays closed, and alerts when something exits unexpectedly.
-- **Keyboard-first**: ⌘1 through ⌘9 switch areas, ⌘N creates in every area, and the shortcuts you expect just work.
+- **Keyboard-first**: ⌘K goes to any container, stack, image, or volume, ⌘1 through ⌘9 switch areas, and ⌘N creates in every area.
+- **Shortcuts and Spotlight**: start, stop, and restart containers from your own shortcuts.
 - **Guided setup and verified updates**: missing the `container` CLI? The app installs Apple's signed release for you. Updates stage in the background and apply with one click, and the app only ever accepts packages signed and notarized by Apple.
 
 <p align="center">
   <img src="landing/public/screens/Menubar.png" width="380" alt="The menu bar popover with per-stack and per-container quick actions" />
 </p>
 
+## What it does not do yet
+
+- Restart policies and health checks are carried out by the app, so they pause while Container Desktop is not running.
+- There is no Docker API, so tools that talk to the Docker engine directly still need Docker.
+
 ## Screenshots
 
 | | |
 | --- | --- |
+| ![Docker Hub](landing/public/screens/Download.png) | ![Stats](landing/public/screens/Stats.png) |
+| **Docker Hub**: find an image, pick a version, run it | **Stats**: processor, memory, network, and disk, live |
 | ![Images](landing/public/screens/Images.png) | ![Machines](landing/public/screens/Machines.png) |
-| **Images**: pull, build, push, import and export, history | **Machines**: the Linux VMs, with a shell |
+| **Images**: pull, build, push, import and export, history | **Machines**: complete Linux systems, with a shell |
 | ![Networks](landing/public/screens/Networks.png) | ![Volumes](landing/public/screens/Volumes.png) |
 | **Networks**: isolation with member lists | **Volumes**: real on-disk usage and cross-references |
-| ![Registries](landing/public/screens/Registries.png) | ![Builder](landing/public/screens/Builder.png) |
-| **Registries**: sign in once, pull and push private images | **Builder**: the build VM, managed |
-| ![System](landing/public/screens/System.png) | |
-| **System**: daemon, DNS domains, disk usage, updates | |
+| ![Go To](landing/public/screens/GoTo.png) | ![System](landing/public/screens/System.png) |
+| **Go To**: ⌘K, a few letters, and you are there | **System**: storage, defaults, local domains, updates |
 
 ## Requirements
 
 - **Apple Silicon** Mac
 - **macOS 26 Tahoe** or later
-- Apple's [`container`](https://github.com/apple/container) CLI (1.0.0+). Container Desktop can install and update it for you.
+- Apple's [`container`](https://github.com/apple/container) CLI (1.8.0 recommended, 1.0.0 or later works). Container Desktop can install and update it for you.
 
 ## Install
 
@@ -85,7 +101,7 @@ One click moves your containers over: images, settings, and the data in your vol
 2. Drag **Container Desktop** to your Applications folder and open it.
 3. On first launch, if the `container` CLI isn't installed, Container Desktop offers to download and install Apple's official, signed release for you (with an administrator prompt). Then start the container system from the app or the menu bar.
 
-Want something real to try immediately? Launch the [Meridian example stack](examples/meridian): Postgres with pgvector, Valkey, RabbitMQ, Meilisearch, MinIO, and Mailpit, all arm64 native, in one compose file.
+Want something real to try immediately? Launch the [Meridian example stack](examples/meridian): Postgres with pgvector, Valkey, RabbitMQ, Meilisearch, RustFS, and Mailpit, all arm64 native, in one compose file.
 
 ## Not affiliated with Apple
 
@@ -93,7 +109,7 @@ Container Desktop is an independent, open-source project and is **not affiliated
 
 ## License
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). Product logos in the app identify the software in an image and belong to their owners; see [Third-Party Notices](THIRD-PARTY-NOTICES.md).
 
 ---
 

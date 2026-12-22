@@ -8,6 +8,8 @@ final class MachineStore {
     private(set) var hasLoaded = false
     var issue: RuntimeIssue?
     private(set) var pendingStops: Set<String> = []
+    private(set) var pendingStarts: Set<String> = []
+    private(set) var pendingDeletions: Set<String> = []
     private var stopDeadlines: [String: ContinuousClock.Instant] = [:]
 
     private let client: any RuntimeClient
@@ -19,6 +21,7 @@ final class MachineStore {
     func refresh(surfacingErrors: Bool = false) async {
         do {
             let updated = try await client.decode([Machine].self, from: ["machine", "ls", "--format", "json"])
+                .sorted { $0.id < $1.id }
             if updated != machines {
                 machines = updated
             }
@@ -41,8 +44,8 @@ final class MachineStore {
             } else if let deadline = stopDeadlines[id], deadline < ContinuousClock.now {
                 clearStop(id)
                 issue = .plain(
-                    title: String(localized: "“\(id)” Didn’t Respond"),
-                    reason: String(localized: "It didn’t finish stopping.")
+                    title: String(localized: "“\(id)” Isn’t Answering"),
+                    reason: String(localized: "It’s taking too long to stop. Try again in a moment.")
                 )
             }
         }
@@ -60,16 +63,14 @@ final class MachineStore {
         }
     }
 
-    func create(image: String, name: String, cpus: String, memory: String, homeMount: String, setDefault: Bool) async throws {
-        var arguments = ["machine", "create"]
+    static func createArguments(image: String, name: String, cpus: String, memory: String, homeMount: String, setDefault: Bool) -> [String] {
+        var arguments = ["machine", "create", "--progress", "plain"]
         if !name.isEmpty { arguments += ["--name", name] }
         if setDefault { arguments.append("--set-default") }
         if !cpus.isEmpty { arguments += ["--cpus", cpus] }
         if !memory.isEmpty { arguments += ["--memory", memory] }
         if !homeMount.isEmpty { arguments += ["--home-mount", homeMount] }
-        arguments.append(image)
-        _ = try await client.data(for: arguments)
-        await refresh()
+        return arguments + [image]
     }
 
     func reconfigure(_ machine: Machine, cpus: String, memory: String, homeMount: String) async throws {
@@ -85,17 +86,26 @@ final class MachineStore {
         await perform(["machine", "set-default", machine.id], context: .generic(actionTitle: String(localized: "Couldn’t Set the Default Machine")))
     }
 
+    func details(of id: String) async -> MachineDetails? {
+        try? await client.decode([MachineDetails].self, from: ["machine", "inspect", id]).first
+    }
+
+    /// The runtime has no start command: running anything in a machine starts it.
+    func start(_ machine: Machine) async {
+        guard pendingStarts.insert(machine.id).inserted else { return }
+        defer { pendingStarts.remove(machine.id) }
+        await perform(["machine", "run", "--name", machine.id, "--", "true"], context: .generic(actionTitle: String(localized: "Couldn’t Start the Machine")))
+    }
+
     func stop(_ machine: Machine) async {
         pendingStops.insert(machine.id)
         stopDeadlines[machine.id] = ContinuousClock.now + .seconds(30)
         await perform(["machine", "stop", machine.id], stopping: machine.id, context: .generic(actionTitle: String(localized: "Couldn’t Stop the Machine")))
     }
 
-    func delete(_ machine: Machine) async {
-        await perform(["machine", "delete", machine.id], context: .generic(actionTitle: String(localized: "Couldn’t Delete the Machine")))
-    }
-
     func delete(_ ids: [String]) async {
+        pendingDeletions.formUnion(ids)
+        defer { pendingDeletions.subtract(ids) }
         await performBulk(ids.map { ["machine", "delete", $0] }) { _ in
             .generic(actionTitle: String(localized: "Couldn’t Delete the Machine"))
         }

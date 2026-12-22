@@ -33,9 +33,9 @@ export function SplitReveal({
         gsap.from(split.words, {
           yPercent: 110,
           opacity: 0,
-          duration: 0.9,
+          duration: 0.7,
           ease: "power4.out",
-          stagger: 0.045,
+          stagger: 0.035,
           delay,
           scrollTrigger: scroll
             ? { trigger: element, start: "top 88%", once: true }

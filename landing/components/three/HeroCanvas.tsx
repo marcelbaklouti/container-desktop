@@ -51,8 +51,8 @@ function Field({ subdued }: { subdued: boolean }) {
 
   useFrame((state, delta) => {
     const target = state.pointer;
-    pointer.current.x = THREE.MathUtils.lerp(pointer.current.x, target.x, 0.04);
-    pointer.current.y = THREE.MathUtils.lerp(pointer.current.y, target.y, 0.04);
+    pointer.current.x = THREE.MathUtils.damp(pointer.current.x, target.x, 2.5, delta);
+    pointer.current.y = THREE.MathUtils.damp(pointer.current.y, target.y, 2.5, delta);
     if (group.current) {
       group.current.rotation.y += delta * 0.03;
       group.current.rotation.x = pointer.current.y * 0.08;
@@ -107,13 +107,25 @@ function FloatingCube({ cube, subdued }: { cube: Cube; subdued: boolean }) {
   );
 }
 
-export default function HeroCanvas({ active, subdued }: { active: boolean; subdued: boolean }) {
+export default function HeroCanvas({
+  active,
+  subdued,
+  onReady,
+}: {
+  active: boolean;
+  subdued: boolean;
+  onReady: () => void;
+}) {
   return (
     <Canvas
+      onCreated={onReady}
       frameloop={active ? "always" : "never"}
       dpr={[1, 1.75]}
       camera={{ position: [0, 0, 9], fov: 42 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+      // The canvas lies behind the text and gets no pointer events, so the scene follows the pointer over the page.
+      eventSource={document.body}
+      eventPrefix="client"
       style={{ pointerEvents: "none" }}
       aria-hidden
     >

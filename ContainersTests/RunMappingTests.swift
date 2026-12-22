@@ -17,7 +17,8 @@ struct RunMappingTests {
         memory: Int = 1_073_741_824,
         network: String = "default",
         architecture: String = "arm64",
-        uid: Int = 0
+        uid: Int = 0,
+        user: ContainerProcessUser? = nil
     ) -> Container {
         Container(
             id: id,
@@ -34,7 +35,7 @@ struct RunMappingTests {
                     environment: environment,
                     workingDirectory: "/",
                     terminal: false,
-                    user: ContainerProcessUser(id: ContainerProcessUserID(uid: uid, gid: uid))
+                    user: user ?? ContainerProcessUser(id: ContainerProcessUserID(uid: uid, gid: uid))
                 ),
                 resources: ContainerResources(cpus: cpus, memoryInBytes: memory, cpuOverhead: 0),
                 networks: [ContainerNetworkAttachment(network: network)],
@@ -102,9 +103,9 @@ struct RunMappingTests {
     @Test func mountsMapToVolumesAndTmpfs() {
         var notes: [String] = []
         let mounts = [
-            ContainerMount(destination: "/data", source: "pgdata", options: [], type: MountType(volume: MountVolume(name: "pgdata", format: nil), bind: nil, tmpfs: nil)),
-            ContainerMount(destination: "/etc/cfg", source: "/host/cfg", options: ["ro"], type: MountType(volume: nil, bind: MountEmpty(), tmpfs: nil)),
-            ContainerMount(destination: "/scratch", source: "", options: [], type: MountType(volume: nil, bind: nil, tmpfs: MountEmpty())),
+            ContainerMount(destination: "/data", source: "pgdata", options: [], type: MountType(volume: MountVolume(name: "pgdata", format: nil), virtiofs: nil, tmpfs: nil)),
+            ContainerMount(destination: "/etc/cfg", source: "/host/cfg", options: ["ro"], type: MountType(volume: nil, virtiofs: MountEmpty(), tmpfs: nil)),
+            ContainerMount(destination: "/scratch", source: "", options: [], type: MountType(volume: nil, virtiofs: nil, tmpfs: MountEmpty())),
         ]
         let config = RunConfiguration(duplicating: makeContainer(mounts: mounts), imageConfig: imageConfig, existingIDs: [], notes: &notes)
         #expect(config.volumes.map(\.text) == ["pgdata:/data", "/host/cfg:/etc/cfg:ro"])
@@ -146,6 +147,17 @@ struct RunMappingTests {
         var notes: [String] = []
         let config = RunConfiguration(duplicating: makeContainer(uid: 999), imageConfig: imageConfig, existingIDs: [], notes: &notes)
         #expect(config.user == "999:999")
+    }
+
+    @Test func namedUserMapsUnlessItIsTheImageDefault() {
+        let named = ContainerProcessUser(raw: ContainerProcessRawUser(userString: "node"))
+        var notes: [String] = []
+        let overridden = RunConfiguration(duplicating: makeContainer(user: named), imageConfig: imageConfig, existingIDs: [], notes: &notes)
+        #expect(overridden.user == "node")
+
+        let nodeImage = ImageRuntimeConfig(env: nil, cmd: nil, entrypoint: nil, workingDir: nil, user: "node", labels: nil)
+        let inherited = RunConfiguration(duplicating: makeContainer(user: named), imageConfig: nodeImage, existingIDs: [], notes: &notes)
+        #expect(inherited.user.isEmpty)
     }
 
     @Test func nameSuffixSkipsTaken() {

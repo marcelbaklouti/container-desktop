@@ -17,6 +17,7 @@ final class NetworkStore {
     func refresh(surfacingErrors: Bool = false) async {
         do {
             let updated = try await client.decode([Network].self, from: ["network", "ls", "--format", "json"])
+                .sorted { $0.id < $1.id }
             if updated != networks {
                 networks = updated
             }
@@ -49,7 +50,7 @@ final class NetworkStore {
     }
 
     func prune() async {
-        await perform(["network", "prune"], context: .generic(actionTitle: String(localized: "Couldn’t Prune Networks")))
+        await perform(["network", "prune"], context: .generic(actionTitle: String(localized: "Couldn’t Delete the Unused Networks")))
     }
 
     func delete(_ ids: [String], attachedContainers: [String: [String]] = [:]) async {

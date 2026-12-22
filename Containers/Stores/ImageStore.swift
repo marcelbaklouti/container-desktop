@@ -17,6 +17,7 @@ final class ImageStore {
     func refresh(surfacingErrors: Bool = false) async {
         do {
             let updated = try await client.decode([ContainerImage].self, from: ["image", "ls", "--format", "json"])
+                .sorted { ImageName.short($0.configuration.name) < ImageName.short($1.configuration.name) }
             if updated != images {
                 images = updated
             }
@@ -53,7 +54,7 @@ final class ImageStore {
     }
 
     func prune() async {
-        await perform(["image", "prune"], context: .generic(actionTitle: String(localized: "Couldn’t Prune Images")))
+        await perform(["image", "prune", "--all"], context: .generic(actionTitle: String(localized: "Couldn’t Delete the Unused Images")))
     }
 
     func delete(_ names: [String]) async {

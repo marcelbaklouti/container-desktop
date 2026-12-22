@@ -38,6 +38,8 @@ final class StackLogStore {
 
         for member in members {
             if let previous = memberStates[member.id], previous == member.isRunning { continue }
+            // The log is read again from its start, so what is already shown would appear twice.
+            if memberStates[member.id] != nil { buffer.removeAll(prefix: member.service) }
             tasks[member.id]?.cancel()
             memberStates[member.id] = member.isRunning
             start(member)

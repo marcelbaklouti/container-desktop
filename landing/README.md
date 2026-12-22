@@ -25,7 +25,7 @@ Icons are a custom inline-SVG set in **`components/Icon.tsx`** (no icon dependen
 
 ## Screenshots
 
-The per-area app screenshots live in **`public/screens/`** — `Container.png` (hero), `Images.png`, `Machines.png`, `System.png` (feature rows), and `Networks.png` / `Volumes.png` / `Registries.png` / `Builder.png` (the bento grid). They're wired up in **`lib/content.ts`**.
+The per-area app screenshots live in **`public/screens/`** — `Container.png` (hero), `Stacks.png` / `Migration.png` (feature rows), `Files.png` / `Download.png` / `Machines.png` / `System.png` (the feature stack), and `Stats.png` / `GoTo.png` / `Volumes.png` / `Networks.png` (the bento grid). `Images.png` and `Menubar.png` are used by the main README only. They're wired up in **`lib/content.ts`**.
 
 They're full macOS windows (their own chrome + transparent rounded corners), so `ScreenshotFrame` renders them bare with a soft drop-shadow — no second window frame. To refresh one, replace the PNG (keep the name); update its `width`/`height` in `content.ts` if the pixel size changes. Any `screenshot` with no `src` falls back to a labelled placeholder. `public/og.png` (1200×630) is still optional for the social card.
 

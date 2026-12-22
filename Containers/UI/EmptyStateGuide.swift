@@ -22,6 +22,9 @@ struct EmptyStateGuide: View {
     var tertiaryIcon: String = "shippingbox.and.arrow.backward"
     var tertiaryAction: (() -> Void)? = nil
     var shortcuts: [KeyboardHint] = []
+    /// Images to start from with one click, for people who don’t know yet what to type.
+    var suggestions: [KnownImage] = []
+    var onSuggestion: (KnownImage) -> Void = { _ in }
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize = 46
     @ScaledMetric(relativeTo: .callout) private var messageWidth = 380
 
@@ -64,6 +67,25 @@ struct EmptyStateGuide: View {
                     }
                 }
                 .controlSize(.large)
+            }
+
+            if !suggestions.isEmpty {
+                HStack(spacing: 12) {
+                    ForEach(suggestions) { known in
+                        Button { onSuggestion(known) } label: {
+                            VStack(spacing: 8) {
+                                ImageTile(reference: known.repository, size: 48)
+                                Text(known.title).font(.callout)
+                            }
+                            .frame(width: 92)
+                            .padding(.vertical, 12)
+                            .background(.quinary, in: .rect(cornerRadius: 16))
+                            .contentShape(.rect(cornerRadius: 16))
+                        }
+                        .buttonStyle(.plain)
+                        .help(known.summary)
+                    }
+                }
             }
 
             if !shortcuts.isEmpty {

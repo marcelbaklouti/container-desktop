@@ -1,41 +1,119 @@
 import Foundation
 
-nonisolated indirect enum YAMLValue {
-    case scalar(String)
-    case mapping([(String, YAMLValue)])
-    case sequence([YAMLValue])
-
-    var scalarValue: String? {
-        if case let .scalar(value) = self { return value }
-        return nil
-    }
-}
-
 nonisolated struct ComposeBuild: Equatable {
     var context: String
     var dockerfile: String?
-    var args: [String]
+    var inlineDockerfile: String?
+    var args: [String] = []
     var target: String?
+    var platforms: [String] = []
+    var secrets: [String] = []
+    var forwardsSSH = false
+    var noCache = false
+    var pullsBaseImages = false
+    var labels: [String: String] = [:]
+}
+
+nonisolated struct ComposeMount: Equatable {
+    nonisolated enum Source: Equatable {
+        case volume(String)
+        case anonymous
+        case bind(String)
+        case tmpfs(options: String)
+    }
+
+    var source: Source
+    var target: String
+    var isReadOnly = false
+    var copiesImageContent = true
+}
+
+nonisolated struct ComposeDependency: Equatable {
+    nonisolated enum Condition: String {
+        case started = "service_started"
+        case healthy = "service_healthy"
+        case completed = "service_completed_successfully"
+    }
+
+    var service: String
+    var condition = Condition.started
+    var isRequired = true
+}
+
+nonisolated struct ComposeNetworkAttachment: Equatable {
+    var network: String
+    var aliases: [String] = []
+}
+
+/// A secret or config file a service sees at `target`.
+nonisolated struct ComposeFileGrant: Equatable {
+    nonisolated enum Source: Equatable {
+        case file(String)
+        case content(String)
+    }
+
+    var name: String
+    var source: Source
+    var target: String
+}
+
+nonisolated struct ComposeNotice: Equatable, Hashable, Identifiable {
+    var service: String?
+    var setting: String
+    var message: String
+
+    var id: Self { self }
+}
+
+nonisolated enum ComposePullPolicy: Equatable {
+    case missing
+    case always
+    case never
+    case build
 }
 
 nonisolated struct ComposeService: Equatable, Identifiable {
     let name: String
     var image: String?
     var build: ComposeBuild?
+    var pullPolicy = ComposePullPolicy.missing
+    var platform: String?
     var containerName: String?
-    var command: [String]
-    var ports: [String]
-    var environment: [String]
-    var volumes: [String]
-    var dependsOn: [String]
-    var labels: [String: String]
+    var hostname: String?
+    var command: [String] = []
+    var entrypoint: [String]?
+    var user: String?
+    var workingDirectory: String?
+    var environment: [String] = []
+    var ports: [String] = []
+    var mounts: [ComposeMount] = []
+    var grants: [ComposeFileGrant] = []
+    var networks: [ComposeNetworkAttachment] = []
+    var isNetworkDisabled = false
+    var extraHosts: [String] = []
+    var dns: [String] = []
+    var dnsSearch: [String] = []
+    var dnsOptions: [String] = []
+    var dependsOn: [ComposeDependency] = []
+    var labels: [String: String] = [:]
+    var restart = RestartPolicy.never
+    var healthCheck: HealthCheck?
+    var profiles: [String] = []
+    var cpus: Int?
+    var memory: Int?
+    var sharedMemory: Int?
+    var ulimits: [String] = []
+    var addedCapabilities: [String] = []
+    var droppedCapabilities: [String] = []
+    var usesInit = false
+    var isReadOnly = false
+    var allocatesTerminal = false
 
     var id: String { name }
 
-    var displayName: String { containerName ?? name }
-
+    /// Docker’s own naming, so stacks with equally named services never collide.
     func containerIdentifier(in project: ComposeProject) -> String {
-        containerName ?? name
+        containerName ?? "\(project.name)-\(name)-1"
     }
 
     /// The reference this service runs: its `image:` when present, otherwise the Compose
@@ -43,503 +121,261 @@ nonisolated struct ComposeService: Equatable, Identifiable {
     func imageTag(in project: ComposeProject) -> String? {
         if let image { return image }
         guard build != nil else { return nil }
-        return "\(project.name.lowercased())-\(name)"
+        return "\(project.name)-\(name)".lowercased()
     }
 
-    /// Build context and dockerfile resolve like Docker Compose: the context against the compose
-    /// file's directory, the dockerfile against the context.
-    func buildArguments(in project: ComposeProject) -> [String]? {
+    /// `inlineDockerfile` is where the launcher saved a `dockerfile_inline:`, and `grantFiles` where secrets are.
+    func buildArguments(in project: ComposeProject, inlineDockerfile: String? = nil, grantFiles: [String: String] = [:], ignoringCache: Bool = false) -> [String]? {
         guard let build, let tag = imageTag(in: project) else { return nil }
-        let context = ComposeService.resolvedPath(build.context, relativeTo: project.directory)
         var args = ["build", "--progress", "plain", "-t", tag]
-        if let dockerfile = build.dockerfile {
-            args += ["-f", ComposeService.resolvedPath(dockerfile, relativeTo: URL(fileURLWithPath: context, isDirectory: true))]
+        if let inlineDockerfile {
+            args += ["-f", inlineDockerfile]
+        } else if let dockerfile = build.dockerfile {
+            args += ["-f", ComposePath.resolve(dockerfile, against: URL(fileURLWithPath: build.context, isDirectory: true))]
         }
         for buildArg in build.args { args += ["--build-arg", buildArg] }
+        for (key, value) in build.labels.sorted(by: { $0.key < $1.key }) { args += ["--label", "\(key)=\(value)"] }
+        for secret in build.secrets {
+            if let path = grantFiles["secrets/\(secret)"] { args += ["--secret", "id=\(secret),src=\(path)"] }
+        }
         if let target = build.target { args += ["--target", target] }
-        args.append(context)
+        for platform in build.platforms.isEmpty ? [platform].compactMap(\.self) : build.platforms { args += ["--platform", platform] }
+        if build.forwardsSSH { args += ["--ssh", "default"] }
+        if build.noCache || ignoringCache { args.append("--no-cache") }
+        if build.pullsBaseImages { args.append("--pull") }
+        args.append(build.context)
         return args
     }
+}
 
-    /// The config-file and working-dir labels match what Docker Compose writes, so a stack keeps
-    /// its identity — Relaunch and Open Compose File — whether it was launched here or migrated.
-    func runArguments(in project: ComposeProject) -> [String] {
-        var args = ["run", "-d", "--name", containerIdentifier(in: project), "--network", project.networkName]
-        args += ["--label", "\(Container.projectLabelKey)=\(project.name)"]
-        args += ["--label", "com.docker.compose.service=\(name)"]
-        if let configFile = project.configFileURL {
-            args += ["--label", "com.docker.compose.project.config_files=\(configFile.path)"]
-            args += ["--label", "com.docker.compose.project.working_dir=\(configFile.deletingLastPathComponent().path)"]
-        }
-        for (key, value) in labels.sorted(by: { $0.key < $1.key }) {
-            args += ["--label", "\(key)=\(value)"]
-        }
-        for variable in environment { args += ["-e", variable] }
-        for port in ports { args += ["-p", port] }
-        for volume in volumes { args += ["-v", volume] }
-        if let reference = imageTag(in: project) {
-            args.append("--")
-            args.append(reference)
-            args += command
-        }
-        return args
-    }
+nonisolated struct ComposeVolume: Equatable {
+    let key: String
+    var name: String
+    var isExternal = false
+    var labels: [String: String] = [:]
+}
 
-    nonisolated private static func resolvedPath(_ path: String, relativeTo base: URL?) -> String {
-        guard !path.hasPrefix("/") else { return path }
-        guard let base else { return path }
-        return URL(fileURLWithPath: path, relativeTo: base).standardizedFileURL.path
-    }
+nonisolated struct ComposeNetwork: Equatable {
+    let key: String
+    var name: String
+    var isExternal = false
+    var isInternal = false
+    var subnets: [String] = []
+}
+
+/// What the launcher knows about this Mac when it turns a service into a `container run` command.
+nonisolated struct ComposeRunContext {
+    var volumeNames: [String: String] = [:]
+    var hostsFile: String?
+    var grantFiles: [String: String] = [:]
+    var defaultCPUs = ""
+    var defaultMemory = ""
+    /// For services that don't set one themselves.
+    var defaultTimeZone: String?
+    var isDetached = true
 }
 
 nonisolated struct ComposeProject: Equatable, Identifiable {
     let name: String
-    let services: [ComposeService]
-    let namedVolumes: [String]
-    var directory: URL?
-    var configFileURL: URL?
+    var services: [ComposeService]
+    var volumes: [ComposeVolume] = []
+    var networks: [ComposeNetwork] = []
+    var secrets: [String: ComposeFileGrant.Source] = [:]
+    var notices: [ComposeNotice] = []
+    var configFiles: [URL] = []
+    var activeProfiles: Set<String> = []
 
     var id: String { name }
 
-    var networkName: String {
-        String(name.lowercased().map { $0.isLetter || $0.isNumber ? $0 : "-" })
+    var profiles: [String] {
+        Set(services.flatMap(\.profiles)).sorted()
     }
 
-    /// Reads a compose file plus a sibling `.env`, then parses with interpolation. Shell
-    /// environment overrides `.env` values, matching Docker Compose precedence.
-    static func load(from url: URL) -> ComposeProject? {
-        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        let directory = url.deletingLastPathComponent()
-        var environment = loadDotEnv(in: directory)
-        environment.merge(ProcessInfo.processInfo.environment) { _, shell in shell }
-        var project = parse(text, defaultName: directory.lastPathComponent, environment: environment, directory: directory)
-        project?.configFileURL = url.standardizedFileURL
-        return project
-    }
-
-    static func loadDotEnv(in directory: URL) -> [String: String] {
-        guard let text = try? String(contentsOf: directory.appendingPathComponent(".env"), encoding: .utf8) else { return [:] }
-        var values: [String: String] = [:]
-        for rawLine in text.split(separator: "\n", omittingEmptySubsequences: true) {
-            let line = rawLine.trimmingCharacters(in: .whitespaces)
-            guard !line.isEmpty, !line.hasPrefix("#"), let equals = line.firstIndex(of: "=") else { continue }
-            let key = String(line[..<equals]).trimmingCharacters(in: .whitespaces)
-            let value = ComposeParser.unquote(String(line[line.index(after: equals)...]).trimmingCharacters(in: .whitespaces))
-            if !key.isEmpty { values[key] = value }
+    /// Services without a profile, those of an active profile, and everything they depend on.
+    var enabledServices: [ComposeService] {
+        var names = Set(services.filter { $0.profiles.isEmpty || !activeProfiles.isDisjoint(with: $0.profiles) }.map(\.name))
+        var queue = Array(names)
+        while let name = queue.popLast() {
+            for dependency in services.first(where: { $0.name == name })?.dependsOn ?? []
+            where dependency.isRequired && names.insert(dependency.service).inserted {
+                queue.append(dependency.service)
+            }
         }
-        return values
+        return services.filter { names.contains($0.name) }
     }
 
-    static func parse(_ source: String, defaultName: String, environment: [String: String] = [:], directory: URL? = nil) -> ComposeProject? {
-        var parser = ComposeParser(source)
-        let interpolated = ComposeInterpolation.interpolate(parser.parse(), environment: environment)
-        guard case let .mapping(root) = interpolated else { return nil }
-
-        let name = root.scalar("name") ?? defaultName
-        guard case let .mapping(servicesMap)? = root.value("services") else { return nil }
-
-        var services: [ComposeService] = []
-        for (serviceName, value) in servicesMap {
-            guard case let .mapping(fields) = value else { continue }
-            services.append(ComposeService(name: serviceName, fields: fields))
-        }
-        guard !services.isEmpty else { return nil }
-
-        var named: [String] = []
-        if case let .mapping(volumesMap)? = root.value("volumes") {
-            named = volumesMap.map(\.0)
-        }
-
-        return ComposeProject(name: name, services: services, namedVolumes: named, directory: directory)
+    /// The networks the enabled services attach to.
+    var usedNetworks: [ComposeNetwork] {
+        let keys = Set(enabledServices.flatMap(\.networks).map(\.network))
+        return networks.filter { keys.contains($0.key) }
     }
 
-    /// Services in dependency order (depends_on before dependents); falls back to declared order on a cycle.
+    /// The volumes the enabled services mount, including those without a name in the file.
+    var usedVolumes: [ComposeVolume] {
+        var keys: Set<String> = []
+        var used: [ComposeVolume] = []
+        for service in enabledServices {
+            for mount in service.mounts {
+                guard let key = volumeKey(of: mount, in: service), keys.insert(key).inserted else { continue }
+                used.append(volumes.first { $0.key == key } ?? ComposeVolume(key: key, name: "\(name)_\(key)"))
+            }
+        }
+        return used
+    }
+
+    /// Volumes without a name get a stable one, so their data survives a relaunch as it does in Docker.
+    func volumeKey(of mount: ComposeMount, in service: ComposeService) -> String? {
+        switch mount.source {
+        case let .volume(key): key
+        case .anonymous: service.name + mount.target.replacing(/[^A-Za-z0-9.-]+/, with: "_")
+        case .bind, .tmpfs: nil
+        }
+    }
+
+    /// Services in dependency order, without the ones that aren’t enabled.
     func runOrder() -> [ComposeService] {
-        let byName = Dictionary(uniqueKeysWithValues: services.map { ($0.name, $0) })
-        var remaining = services
-        var ordered: [ComposeService] = []
-        var placed = Set<String>()
+        StartOrder.sorted(enabledServices, name: \.name) { $0.dependsOn.map(\.service) }
+    }
 
-        while !remaining.isEmpty {
-            let ready = remaining.filter { service in
-                service.dependsOn.allSatisfy { !byName.keys.contains($0) || placed.contains($0) }
-            }
-            if ready.isEmpty {
-                ordered.append(contentsOf: remaining)
-                break
-            }
-            for service in ready {
-                ordered.append(service)
-                placed.insert(service.name)
-            }
-            remaining.removeAll { placed.contains($0.name) }
+    /// The config-file and working-dir labels match what Docker Compose writes, so a stack keeps
+    /// its identity — Relaunch and Open Compose File — whether it was launched here or migrated.
+    func labels(for service: ComposeService) -> [String: String] {
+        var labels = service.labels
+        labels[Container.projectLabelKey] = name
+        labels["com.docker.compose.service"] = service.name
+        if let first = configFiles.first {
+            labels["com.docker.compose.project.config_files"] = configFiles.map(\.path).joined(separator: ",")
+            labels["com.docker.compose.project.working_dir"] = first.deletingLastPathComponent().path
         }
-        return ordered
-    }
-}
-
-extension ComposeService {
-    nonisolated init(name: String, fields: [(String, YAMLValue)]) {
-        self.name = name
-        self.image = fields.scalar("image")
-        self.build = ComposeService.buildConfiguration(fields.value("build"))
-        self.containerName = fields.scalar("container_name")
-        self.command = ComposeService.commandTokens(fields.value("command"))
-        self.ports = ComposeService.portSpecs(fields.value("ports"))
-        self.environment = ComposeService.environmentPairs(fields.value("environment"))
-        self.volumes = ComposeService.scalarList(fields.value("volumes"))
-        self.dependsOn = ComposeService.dependencyNames(fields.value("depends_on"))
-        self.labels = ComposeService.labelMap(fields.value("labels"))
-    }
-
-    nonisolated private static func buildConfiguration(_ value: YAMLValue?) -> ComposeBuild? {
-        switch value {
-        case let .scalar(text) where !text.isEmpty:
-            return ComposeBuild(context: text, dockerfile: nil, args: [], target: nil)
-        case let .mapping(pairs):
-            return ComposeBuild(
-                context: pairs.scalar("context") ?? ".",
-                dockerfile: pairs.scalar("dockerfile"),
-                args: environmentPairs(pairs.value("args")),
-                target: pairs.scalar("target")
-            )
-        default:
-            return nil
+        if !service.dependsOn.isEmpty {
+            labels[StartOrder.label] = service.dependsOn.map { "\($0.service):\($0.condition.rawValue):false" }.joined(separator: ",")
         }
+        if service.restart != .never { labels[BehaviorLabel.restartPolicy] = service.restart.text }
+        if let healthCheck = service.healthCheck { labels[BehaviorLabel.healthCheck] = healthCheck.label }
+        let aliases = Set(service.networks.flatMap(\.aliases) + [service.hostname].compactMap(\.self))
+        if !aliases.isEmpty { labels[BehaviorLabel.aliases] = aliases.sorted().joined(separator: ",") }
+        if !service.extraHosts.isEmpty { labels[BehaviorLabel.extraHosts] = service.extraHosts.joined(separator: ",") }
+        return labels
     }
 
-    nonisolated private static func commandTokens(_ value: YAMLValue?) -> [String] {
-        switch value {
-        case let .scalar(text): return ComposeParser.tokenize(text)
-        case let .sequence(items): return items.compactMap(\.scalarValue)
-        default: return []
+    func runArguments(for service: ComposeService, context: ComposeRunContext = ComposeRunContext()) -> [String] {
+        var args = ["run"]
+        if context.isDetached { args.append("-d") }
+        args += ["--progress", "none", "--name", service.containerIdentifier(in: self)]
+        if service.isNetworkDisabled {
+            args += ["--network", "none"]
         }
-    }
-
-    nonisolated private static func portSpecs(_ value: YAMLValue?) -> [String] {
-        guard case let .sequence(items) = value else { return [] }
-        return items.compactMap { item in
-            switch item {
-            case let .scalar(text):
-                return normalizePortSpec(text)
-            case let .mapping(pairs):
-                guard let target = pairs.scalar("target") else { return nil }
-                // Long syntax publishes to the host only when `published` is set;
-                // a bare `target` is expose-only and must not become a `-p` mapping.
-                guard let published = pairs.scalar("published") else { return nil }
-                return "\(published):\(target)"
-            default:
-                return nil
-            }
+        for attachment in service.networks {
+            if let network = networks.first(where: { $0.key == attachment.network }) { args += ["--network", network.name] }
         }
-    }
-
-    /// `container run -p` requires `[host-ip:]host-port:container-port[/proto]`, so the bare
-    /// container port that Compose short syntax allows (`"3000"`, `"3000/udp"`) is rejected —
-    /// mirror it to `host:container`. Already-mapped values pass through unchanged.
-    nonisolated private static func normalizePortSpec(_ text: String) -> String {
-        let (body, proto) = splitProtocol(text)
-        guard !body.contains(":") else { return text }
-        guard !body.isEmpty, body.allSatisfy(\.isNumber) else { return text }
-        return proto.map { "\(body):\(body)/\($0)" } ?? "\(body):\(body)"
-    }
-
-    nonisolated private static func splitProtocol(_ text: String) -> (String, String?) {
-        guard let slash = text.lastIndex(of: "/") else { return (text, nil) }
-        return (String(text[..<slash]), String(text[text.index(after: slash)...]))
-    }
-
-    nonisolated private static func environmentPairs(_ value: YAMLValue?) -> [String] {
-        switch value {
-        case let .sequence(items):
-            return items.compactMap(\.scalarValue)
-        case let .mapping(pairs):
-            return pairs.map { "\($0.0)=\($0.1.scalarValue ?? "")" }
-        default:
-            return []
+        for (key, value) in labels(for: service).sorted(by: { $0.key < $1.key }) { args += ["--label", "\(key)=\(value)"] }
+        for variable in service.environment { args += ["-e", variable] }
+        if let timeZone = context.defaultTimeZone, !service.environment.contains(where: { $0 == "TZ" || $0.hasPrefix("TZ=") }) { args += ["-e", "TZ=\(timeZone)"] }
+        for port in service.ports { args += ["-p", port] }
+        for mount in service.mounts { args += mountArguments(mount, service: service, context: context) }
+        for grant in service.grants {
+            if let path = context.grantFiles[grant.name] { args += ["-v", "\(path):\(grant.target):ro"] }
         }
-    }
-
-    nonisolated private static func scalarList(_ value: YAMLValue?) -> [String] {
-        guard case let .sequence(items) = value else { return [] }
-        return items.compactMap(\.scalarValue)
-    }
-
-    nonisolated private static func dependencyNames(_ value: YAMLValue?) -> [String] {
-        switch value {
-        case let .sequence(items): return items.compactMap(\.scalarValue)
-        case let .mapping(pairs): return pairs.map(\.0)
-        default: return []
+        if let hostsFile = context.hostsFile { args += ["-v", "\(hostsFile):/etc/hosts:ro"] }
+        for server in service.dns { args += ["--dns", server] }
+        for domain in service.dnsSearch { args += ["--dns-search", domain] }
+        for option in service.dnsOptions { args += ["--dns-option", option] }
+        for capability in service.addedCapabilities { args += ["--cap-add", capability] }
+        for capability in service.droppedCapabilities { args += ["--cap-drop", capability] }
+        for limit in service.ulimits { args += ["--ulimit", limit] }
+        if let user = service.user { args += ["--user", user] }
+        if let directory = service.workingDirectory { args += ["--workdir", directory] }
+        let cpus = service.cpus.map(String.init) ?? context.defaultCPUs
+        if !cpus.isEmpty { args += ["--cpus", cpus] }
+        let memory = service.memory.map { MemoryText.compact($0) } ?? context.defaultMemory
+        if !memory.isEmpty { args += ["--memory", memory] }
+        if let size = service.sharedMemory { args += ["--shm-size", MemoryText.compact(size)] }
+        if service.usesInit { args.append("--init") }
+        if service.isReadOnly { args.append("--read-only") }
+        if service.allocatesTerminal { args.append("--tty") }
+        if let platform = service.platform {
+            args += ["--platform", platform]
+            if platform.contains("amd64") { args.append("--rosetta") }
         }
+        if let program = service.entrypoint?.first { args += ["--entrypoint", program] }
+        if let reference = service.imageTag(in: self) {
+            args += RegistryScheme.arguments(forReference: reference)
+            args += ["--", reference]
+            args += service.entrypoint?.dropFirst() ?? []
+            args += service.command
+        }
+        return args
     }
 
-    nonisolated private static func labelMap(_ value: YAMLValue?) -> [String: String] {
-        switch value {
-        case let .mapping(pairs):
-            return Dictionary(pairs.map { ($0.0, $0.1.scalarValue ?? "") }, uniquingKeysWith: { _, last in last })
-        case let .sequence(items):
-            var result: [String: String] = [:]
-            for case let .scalar(text) in items {
-                if let eq = text.firstIndex(of: "=") {
-                    result[String(text[..<eq])] = String(text[text.index(after: eq)...])
-                } else {
-                    result[text] = ""
-                }
-            }
-            return result
-        default:
-            return [:]
+    private func mountArguments(_ mount: ComposeMount, service: ComposeService, context: ComposeRunContext) -> [String] {
+        let suffix = mount.isReadOnly ? ":ro" : ""
+        switch mount.source {
+        case .volume, .anonymous:
+            guard let key = volumeKey(of: mount, in: service) else { return [] }
+            let name = context.volumeNames[key] ?? volumes.first { $0.key == key }?.name ?? "\(self.name)_\(key)"
+            return ["-v", "\(name):\(mount.target)\(suffix)"]
+        case let .bind(path):
+            return ["-v", "\(path):\(mount.target)\(suffix)"]
+        case let .tmpfs(options):
+            return ["--tmpfs", options.isEmpty ? mount.target : "\(mount.target):\(options)"]
         }
     }
 }
 
-private extension Array where Element == (String, YAMLValue) {
-    nonisolated func value(_ key: String) -> YAMLValue? {
-        first(where: { $0.0 == key })?.1
+nonisolated enum ComposePath {
+    /// Compose resolves relative paths against the compose file and expands `~`; the CLI would
+    /// resolve them against the app’s own working directory.
+    static func resolve(_ path: String, against base: URL?) -> String {
+        let expanded = path.hasPrefix("~") ? (path as NSString).expandingTildeInPath : path
+        guard !expanded.hasPrefix("/"), let base else { return expanded }
+        return base.appending(path: expanded).standardizedFileURL.path
     }
 
-    nonisolated func scalar(_ key: String) -> String? {
-        value(key)?.scalarValue
+    static func isLocal(_ source: String) -> Bool {
+        source.hasPrefix("/") || source.hasPrefix(".") || source.hasPrefix("~")
+    }
+
+    static func isRemoteContext(_ context: String) -> Bool {
+        context.contains("://") || context.hasPrefix("git@") || context.hasPrefix("github.com/")
     }
 }
 
-/// A purpose-built parser for the block-style YAML subset that Docker Compose files use.
-/// Flow style (`[a, b]`), multi-line block scalars (`|`, `>`), and anchors are out of scope.
-nonisolated struct ComposeParser {
-    private let lines: [(indent: Int, text: String)]
-    private var index = 0
-
-    init(_ source: String) {
-        var collected: [(Int, String)] = []
-        for rawLine in source.split(separator: "\n", omittingEmptySubsequences: false) {
-            let line = String(rawLine)
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
-            let indent = line.prefix { $0 == " " }.count
-            collected.append((indent, trimmed))
-        }
-        lines = collected
-    }
-
-    mutating func parse() -> YAMLValue {
-        parseNode(minIndent: 0)
-    }
-
-    private func peek() -> (indent: Int, text: String)? {
-        index < lines.count ? lines[index] : nil
-    }
-
-    private mutating func parseNode(minIndent: Int) -> YAMLValue {
-        guard let first = peek(), first.indent >= minIndent else { return .scalar("") }
-        return first.text.hasPrefix("-") ? parseSequence(indent: first.indent) : parseMapping(indent: first.indent)
-    }
-
-    private mutating func parseMapping(indent: Int) -> YAMLValue {
-        var pairs: [(String, YAMLValue)] = []
-        while let line = peek(), line.indent == indent, !line.text.hasPrefix("-") {
-            index += 1
-            let (key, inline) = Self.splitKeyValue(line.text)
-            pairs.append((key, childValue(inline: inline, parentIndent: indent)))
-        }
-        return .mapping(pairs)
-    }
-
-    private mutating func parseSequence(indent: Int) -> YAMLValue {
-        var items: [YAMLValue] = []
-        while let line = peek(), line.indent == indent, line.text.hasPrefix("-") {
-            index += 1
-            let afterDash = String(line.text.dropFirst(1)).trimmingCharacters(in: .whitespaces)
-            if afterDash.isEmpty {
-                items.append(parseNode(minIndent: indent + 1))
-            } else if Self.keyColonIndex(afterDash) != nil {
-                items.append(inlineMappingItem(afterDash, dashIndent: indent))
-            } else {
-                items.append(.scalar(Self.unquote(afterDash)))
-            }
-        }
-        return .sequence(items)
-    }
-
-    private mutating func inlineMappingItem(_ first: String, dashIndent: Int) -> YAMLValue {
-        let innerIndent = dashIndent + 2
-        var pairs: [(String, YAMLValue)] = []
-        let (key, inline) = Self.splitKeyValue(first)
-        pairs.append((key, childValue(inline: inline, parentIndent: innerIndent)))
-        while let line = peek(), line.indent == innerIndent, !line.text.hasPrefix("-") {
-            index += 1
-            let (k, inlineValue) = Self.splitKeyValue(line.text)
-            pairs.append((k, childValue(inline: inlineValue, parentIndent: innerIndent)))
-        }
-        return .mapping(pairs)
-    }
-
-    private mutating func childValue(inline: String?, parentIndent: Int) -> YAMLValue {
-        if let inline, !inline.isEmpty {
-            return .scalar(Self.unquote(inline))
-        }
-        if let next = peek(), next.indent > parentIndent {
-            return parseNode(minIndent: parentIndent + 1)
-        }
-        return .scalar("")
-    }
-
-    private static func splitKeyValue(_ text: String) -> (String, String?) {
-        guard let colon = keyColonIndex(text) else { return (text, nil) }
-        let key = String(text[..<colon]).trimmingCharacters(in: .whitespaces)
-        let value = String(text[text.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
-        return (key, value.isEmpty ? nil : value)
-    }
-
-    private static func keyColonIndex(_ text: String) -> String.Index? {
-        var inSingle = false
-        var inDouble = false
-        var current = text.startIndex
-        while current < text.endIndex {
-            let character = text[current]
-            if character == "\"" && !inSingle { inDouble.toggle() }
-            else if character == "'" && !inDouble { inSingle.toggle() }
-            else if character == ":" && !inSingle && !inDouble {
-                let next = text.index(after: current)
-                if next == text.endIndex || text[next] == " " { return current }
-            }
-            current = text.index(after: current)
-        }
-        return nil
-    }
-
-    static func unquote(_ text: String) -> String {
-        guard text.count >= 2 else { return text }
-        let first = text.first!
-        let last = text.last!
-        if (first == "\"" && last == "\"") || (first == "'" && last == "'") {
-            return String(text.dropFirst().dropLast())
-        }
-        return text
-    }
-
-    static func tokenize(_ text: String) -> [String] {
-        var tokens: [String] = []
+nonisolated enum CommandLineText {
+    /// Splits a command the way a shell does: quotes group words and a backslash escapes.
+    static func words(_ text: String) -> [String] {
+        var words: [String] = []
         var current = ""
-        var inSingle = false
-        var inDouble = false
-        for character in text {
-            if character == "\"" && !inSingle { inDouble.toggle() }
-            else if character == "'" && !inDouble { inSingle.toggle() }
-            else if character == " " && !inSingle && !inDouble {
-                if !current.isEmpty { tokens.append(current); current = "" }
+        var isInWord = false
+        var quote: Character?
+        var characters = text.makeIterator()
+        while let character = characters.next() {
+            if let open = quote {
+                if character == open {
+                    quote = nil
+                } else if character == "\\", open == "\"", let next = characters.next() {
+                    if !"\"\\$`\n".contains(next) { current.append("\\") }
+                    if next != "\n" { current.append(next) }
+                } else {
+                    current.append(character)
+                }
+            } else if character == "\"" || character == "'" {
+                quote = character
+                isInWord = true
+            } else if character == "\\" {
+                if let next = characters.next(), !next.isNewline {
+                    current.append(next)
+                    isInWord = true
+                }
+            } else if character.isWhitespace {
+                if isInWord { words.append(current) }
+                current = ""
+                isInWord = false
             } else {
                 current.append(character)
+                isInWord = true
             }
         }
-        if !current.isEmpty { tokens.append(current) }
-        return tokens
-    }
-}
-
-/// Docker Compose variable interpolation: `$VAR`, `${VAR}`, `${VAR:-default}`, `${VAR-default}`,
-/// `${VAR:?err}`, `${VAR?err}`, `${VAR:+alt}`, `${VAR+alt}`, `$$` (a literal `$`), and nested
-/// `${VAR:-${OTHER}}`. Applied to scalar VALUES only (keys are left untouched).
-nonisolated enum ComposeInterpolation {
-    static func interpolate(_ value: YAMLValue, environment: [String: String]) -> YAMLValue {
-        switch value {
-        case let .scalar(text):
-            return .scalar(expand(text, environment: environment))
-        case let .sequence(items):
-            return .sequence(items.map { interpolate($0, environment: environment) })
-        case let .mapping(pairs):
-            return .mapping(pairs.map { ($0.0, interpolate($0.1, environment: environment)) })
-        }
-    }
-
-    static func expand(_ text: String, environment: [String: String]) -> String {
-        let chars = Array(text)
-        var result = ""
-        var index = 0
-        while index < chars.count {
-            let character = chars[index]
-            guard character == "$" else { result.append(character); index += 1; continue }
-            let next = index + 1
-            if next < chars.count, chars[next] == "$" {
-                result.append("$"); index += 2; continue
-            }
-            if next < chars.count, chars[next] == "{" {
-                let (expression, after) = readBraced(chars, from: next + 1)
-                result += evaluate(expression, environment: environment)
-                index = after; continue
-            }
-            let (name, after) = readName(chars, from: next)
-            if name.isEmpty {
-                result.append(character); index += 1; continue
-            }
-            result += environment[name] ?? ""
-            index = after
-        }
-        return result
-    }
-
-    private static func readName(_ chars: [Character], from start: Int) -> (String, Int) {
-        var index = start
-        var name = ""
-        while index < chars.count {
-            let character = chars[index]
-            if character == "_" || character.isLetter || (!name.isEmpty && character.isNumber) {
-                name.append(character)
-                index += 1
-            } else {
-                break
-            }
-        }
-        return (name, index)
-    }
-
-    private static func readBraced(_ chars: [Character], from start: Int) -> (String, Int) {
-        var index = start
-        var depth = 1
-        var expression = ""
-        while index < chars.count {
-            let character = chars[index]
-            if character == "{" {
-                depth += 1
-            } else if character == "}" {
-                depth -= 1
-                if depth == 0 { index += 1; break }
-            }
-            expression.append(character)
-            index += 1
-        }
-        return (expression, index)
-    }
-
-    private static func evaluate(_ expression: String, environment: [String: String]) -> String {
-        let chars = Array(expression)
-        let (name, rest) = readName(chars, from: 0)
-        guard !name.isEmpty else { return "" }
-        let value = environment[name]
-        let isSet = value != nil
-        let isNonEmpty = !(value ?? "").isEmpty
-        guard rest < chars.count else { return value ?? "" }
-
-        let operatorChars = Array(chars[rest...])
-        let (op, word) = splitOperator(operatorChars, environment: environment)
-        switch op {
-        case ":-": return isNonEmpty ? value! : word
-        case "-": return isSet ? value! : word
-        case ":+": return isNonEmpty ? word : ""
-        case "+": return isSet ? word : ""
-        default: return value ?? ""   // ${VAR:?err}/${VAR?err}: Compose errors; we substitute the value or empty
-        }
-    }
-
-    private static func splitOperator(_ operatorChars: [Character], environment: [String: String]) -> (op: String, word: String) {
-        if operatorChars.count >= 2 {
-            let two = String(operatorChars[0...1])
-            if two == ":-" || two == ":?" || two == ":+" {
-                return (two, expand(String(operatorChars[2...]), environment: environment))
-            }
-        }
-        if let first = operatorChars.first, first == "-" || first == "?" || first == "+" {
-            return (String(first), expand(String(operatorChars.dropFirst()), environment: environment))
-        }
-        return ("", "")
+        if isInWord { words.append(current) }
+        return words
     }
 }

@@ -148,8 +148,9 @@ struct DockerMigrationTests {
         #expect(args[terminator + 1] == "valkey/valkey:8-alpine")
         #expect(args.suffix(from: terminator + 2) == ["valkey-server", "--appendonly", "yes"])
 
-        #expect(plan.notes.contains { $0.contains("unless-stopped") })
-        #expect(plan.notes.contains { $0.contains("container-desktop-test_default") })
+        #expect(args.contains("\(BehaviorLabel.restartPolicy)=unless-stopped"))
+        let networkIndex = try #require(args.firstIndex(of: "--network"))
+        #expect(args[networkIndex + 1] == "container-desktop-test_default")
     }
 
     @Test func defaultCommandAndEntrypointAreOmitted() throws {
@@ -204,6 +205,8 @@ struct DockerMigrationTests {
         #expect(DockerMigrator.canonicalReference("alpine") == "docker.io/library/alpine:latest")
         #expect(DockerMigrator.canonicalReference("pgvector/pgvector:pg16") == "docker.io/pgvector/pgvector:pg16")
         #expect(DockerMigrator.canonicalReference("ghcr.io/owner/app:2") == "ghcr.io/owner/app:2")
+        #expect(DockerMigrator.canonicalReference("localhost:5000/app") == "localhost:5000/app:latest")
+        #expect(DockerMigrator.canonicalReference("localhost:5000/app:2") == "localhost:5000/app:2")
 
         let present: Set<String> = ["docker.io/library/alpine:3", "docker.io/pgvector/pgvector:pg16"]
         #expect(DockerMigrator.imageIsPresent("alpine:3", in: present))

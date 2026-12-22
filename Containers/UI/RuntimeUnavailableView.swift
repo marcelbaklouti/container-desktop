@@ -11,19 +11,21 @@ struct RuntimeUnavailableView: View {
         } description: {
             Text(message)
         } actions: {
-            action
-            if let errorMessage {
-                Text(errorMessage)
-                    .font(.callout)
-                    .foregroundStyle(.red)
-                    .multilineTextAlignment(.center)
+            // Room for a second button and an error, which would otherwise shift everything as they come and go.
+            VStack(spacing: 10) {
+                action
+                if let errorMessage {
+                    Text(errorMessage)
+                        .font(.callout)
+                        .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                }
             }
+            .frame(minHeight: 110, alignment: .top)
         }
         .navigationTitle("Container Desktop")
         .task {
-            if case .binaryMissing = system.state {
-                await installer.checkForUpdates()
-            }
+            await installer.checkForUpdates()
         }
     }
 
@@ -31,11 +33,13 @@ struct RuntimeUnavailableView: View {
     private var action: some View {
         switch system.state {
         case .daemonStopped:
-            if system.transition == .starting {
+            if installer.isBusy {
+                installAction
+            } else if system.transition == .starting {
                 HStack(spacing: 8) {
                     ProgressView()
                         .controlSize(.small)
-                    Text("Starting the container system…")
+                    Text(SystemController.hasInstalledKernel ? "Starting the container system…" : "Starting the container system… The first start downloads a Linux kernel and can take a few minutes.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -46,6 +50,13 @@ struct RuntimeUnavailableView: View {
                     Label("Start Container System", systemImage: "play.fill")
                 }
                 .buttonStyle(.glassProminent)
+                if installer.isUpdateAvailable, installer.latestVersion != nil {
+                    Button { Task { await installer.installOrUpdate() } } label: {
+                        Label("Update container to \(installer.targetVersion)", systemImage: "arrow.down.circle")
+                    }
+                    .buttonStyle(.glass)
+                }
+                installFailure
             }
         case .binaryMissing:
             VStack(spacing: 10) {
@@ -54,15 +65,20 @@ struct RuntimeUnavailableView: View {
                     Label("Install Manually", systemImage: "arrow.up.right.square")
                 }
                 .buttonStyle(.glass)
-                if case let .failed(message) = installer.phase {
-                    Text(message)
-                        .font(.callout)
-                        .foregroundStyle(.red)
-                        .multilineTextAlignment(.center)
-                }
+                installFailure
             }
         default:
             EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private var installFailure: some View {
+        if case let .failed(message) = installer.phase {
+            Text(message)
+                .font(.callout)
+                .foregroundStyle(.red)
+                .multilineTextAlignment(.center)
         }
     }
 

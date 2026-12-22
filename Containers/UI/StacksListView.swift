@@ -6,8 +6,6 @@ struct StacksListView: View {
     @Environment(ContainerStore.self) private var store
     @Environment(ContainerStatsStore.self) private var stats
     @State private var searchText = ""
-    @State private var selection: String?
-    @State private var showInspector = false
     @State private var launchProject: ComposeProject?
     @State private var pendingDeletion: Stack?
 
@@ -17,26 +15,30 @@ struct StacksListView: View {
         return all.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
     }
 
+    private var selection: String? {
+        get { appModel.navigator.stackSelection }
+        nonmutating set { appModel.navigator.stackSelection = newValue }
+    }
+
     var body: some View {
         decoratedList
             .navigationTitle("Stacks")
             .navigationSubtitle(overallSummary)
-            .searchable(text: $searchText, prompt: "Filter stacks")
+            .areaSearch(text: $searchText, prompt: "Filter stacks")
+            .itemInspector(hasSelection: selection != nil) { inspectorContent }
             .toolbar { toolbarContent }
-            .inspector(isPresented: $showInspector) {
-                inspectorContent
-                    .inspectorColumnWidth(min: 340, ideal: 480, max: 760)
-            }
-            .onChange(of: selection) { _, value in showInspector = value != nil }
-            .onChange(of: store.containers) { _, containers in
-                if let selection, !Stack.stacks(from: containers).contains(where: { $0.id == selection }) {
+            .onChange(of: store.containers, initial: true) { _, containers in
+                if store.hasLoaded, let selection, !Stack.stacks(from: containers).contains(where: { $0.id == selection }) {
                     self.selection = nil
                 }
             }
-            .onChange(of: appModel.navigator.stackSelection, initial: true) { _, requested in
-                guard let requested else { return }
-                selection = requested
-                appModel.navigator.stackSelection = nil
+            .newItemCommand("Launch Stack…") { pickComposeFile() }
+            .refreshCommand { await store.refresh(surfacingErrors: true) }
+            .onChange(of: appModel.navigator.wantsComposeFile, initial: true) { _, wanted in
+                guard wanted else { return }
+                appModel.navigator.wantsComposeFile = false
+                // The panel runs modally, so it opens once the area is on screen.
+                Task { pickComposeFile() }
             }
             .sheet(item: $launchProject) { project in
                 ComposeLaunchSheet(project: project)
@@ -45,28 +47,29 @@ struct StacksListView: View {
                 "Delete the “\(pendingDeletion?.name ?? "")” stack?",
                 isPresented: deletionBinding
             ) {
-                Button("Delete \(pendingDeletion?.totalCount ?? 0) Container\((pendingDeletion?.totalCount ?? 0) == 1 ? "" : "s")", role: .destructive) {
-                    guard let stack = pendingDeletion else { return }
-                    pendingDeletion = nil
-                    Task {
-                        await store.stop(stack.runningIDs)
-                        await store.delete(stack.memberIDs)
-                    }
-                }
+                Button("Delete Stack", role: .destructive) { deletePending(includingVolumes: false) }
+                Button("Delete Stack and Volumes", role: .destructive) { deletePending(includingVolumes: true) }
             } message: {
-                Text("This stops and permanently deletes its \(pendingDeletion?.totalCount ?? 0) containers. The stack’s network and volumes are kept.")
-            }
-            .issueAlert(issueBinding) { remedy in
-                Task { await appModel.perform(remedy) }
+                Text("This stops and deletes all its containers and networks. Its volumes keep their data unless you delete them too.")
             }
     }
 
+    private func deletePending(includingVolumes: Bool) {
+        guard let stack = pendingDeletion else { return }
+        pendingDeletion = nil
+        Task { await store.deleteStack(stack, includingVolumes: includingVolumes) }
+    }
+
     private var decoratedList: some View {
-        List(selection: $selection) {
+        List(selection: Bindable(appModel.navigator).stackSelection) {
             ForEach(stacks) { stack in
                 StackRow(stack: stack)
                     .tag(stack.id)
             }
+        }
+        .showsSelection(selection.map { [$0] } ?? [], hasLoaded: store.hasLoaded)
+        .itemMenu(isEmpty: selection == nil) {
+            if let stack = stacks.first(where: { $0.id == selection }) { stackMenu(stack) }
         }
         .contextMenu(forSelectionType: String.self) { ids in
             if let name = ids.first, let stack = stacks.first(where: { $0.id == name }) {
@@ -78,7 +81,12 @@ struct StacksListView: View {
                 pendingDeletion = stack
             }
         }
-        .appAnimation(store.containers)
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let url = urls.first(where: { ["yml", "yaml"].contains($0.pathExtension.lowercased()) }) else { return false }
+            openCompose(url)
+            return true
+        }
+        .listAnimation(store.containers, hasLoaded: store.hasLoaded)
         .overlay { emptyState }
     }
 
@@ -86,18 +94,22 @@ struct StacksListView: View {
     private func stackMenu(_ stack: Stack) -> some View {
         let settled = stack.containers.filter { store.pendingTransitions[$0.id] == nil }
         let running = settled.filter { $0.status?.state == "running" }.map(\.id)
-        let stopped = settled.filter { $0.status?.state != "running" }.map(\.id)
+        let startable = appModel.startableIDs(of: stack)
+        let stopped = settled.map(\.id).filter { startable.contains($0) && !running.contains($0) }
         if !stopped.isEmpty {
             Button { Task { await store.start(stopped) } } label: { Label("Start All", systemImage: "play.fill") }
         }
+        let stoppable = store.stoppableIDs(of: stack.containers)
+        if !stoppable.isEmpty {
+            Button { Task { await store.stop(stoppable) } } label: { Label("Stop All", systemImage: "stop.fill") }
+        }
         if !running.isEmpty {
-            Button { Task { await store.stop(running) } } label: { Label("Stop All", systemImage: "stop.fill") }
             Button { Task { await store.restart(running) } } label: { Label("Restart All", systemImage: "arrow.clockwise") }
         }
         Divider()
         if stack.configFile != nil {
             Button { relaunch(stack) } label: { Label("Relaunch Stack…", systemImage: "arrow.triangle.2.circlepath") }
-            Button { openComposeFile(stack) } label: { Label("Open Compose File", systemImage: "doc.text.magnifyingglass") }
+            Button { openComposeFile(stack) } label: { Label("Show Compose File in Finder", systemImage: "doc.text.magnifyingglass") }
         }
         Button {
             appModel.navigator.area = .containers
@@ -106,48 +118,26 @@ struct StacksListView: View {
             Label("Show in Containers", systemImage: "shippingbox")
         }
         Divider()
-        Button(role: .destructive) { pendingDeletion = stack } label: {
-            Label("Delete Stack…", systemImage: "trash")
-        }
+        DeleteMenuButton(String(localized: "Delete Stack…")) { pendingDeletion = stack }
     }
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem {
             Button {
-                Task { await store.refresh(surfacingErrors: true) }
-            } label: {
-                Label("Refresh", systemImage: "arrow.clockwise")
-            }
-            .help("Refresh")
-            .keyboardShortcut("r", modifiers: .command)
-        }
-        ToolbarItem {
-            Button {
                 pickComposeFile()
             } label: {
                 Label("Launch Stack", systemImage: "plus")
             }
-            .help("Launch Compose Stack…")
-            .keyboardShortcut("n", modifiers: .command)
-        }
-        ToolbarItem {
-            Button {
-                showInspector.toggle()
-            } label: {
-                Label(showInspector ? "Hide Inspector" : "Show Inspector", systemImage: "sidebar.right")
-            }
-            .help(showInspector ? "Hide Inspector" : "Show Inspector")
-            .keyboardShortcut("i", modifiers: [.command, .option])
+            .keyboardShortcut("n", modifiers: [.command, .shift])
+            .help("Launch a Stack from a Compose File…")
         }
     }
 
     @ViewBuilder
     private var inspectorContent: some View {
         if let selection, let stack = stacks.first(where: { $0.id == selection }) {
-            StackInspector(stack: stack, onRelaunch: { relaunch(stack) }, onOpenComposeFile: { openComposeFile(stack) })
-        } else {
-            ContentUnavailableView("No Selection", systemImage: "rectangle.3.group", description: Text("Select a stack to inspect it."))
+            StackInspector(stack: stack, onDelete: { pendingDeletion = stack }, onRelaunch: { relaunch(stack) }, onOpenComposeFile: { openComposeFile(stack) })
         }
     }
 
@@ -157,7 +147,7 @@ struct StacksListView: View {
         let services = all.reduce(0) { $0 + $1.runningCount }
         let stackWord = all.count == 1 ? String(localized: "1 stack") : String(localized: "\(all.count) stacks")
         guard services > 0 else { return stackWord }
-        return "\(stackWord) · \(services) services running"
+        return services == 1 ? String(localized: "\(stackWord) · 1 service running") : String(localized: "\(stackWord) · \(services) services running")
     }
 
     @ViewBuilder
@@ -168,7 +158,7 @@ struct StacksListView: View {
             EmptyStateGuide(
                 icon: "rectangle.3.group",
                 title: "No Stacks",
-                message: "A stack runs a whole app — several containers described by one compose file, started together and managed as a unit. Launch one and its services appear here and in Containers.",
+                message: "A stack is a whole app made of several containers, described by one Compose file. Drop a Compose file here to launch it.",
                 primaryLabel: "Launch Stack…",
                 primaryIcon: "plus",
                 primaryAction: { pickComposeFile() },
@@ -179,24 +169,17 @@ struct StacksListView: View {
                 ]
             )
         } else if stacks.isEmpty {
-            ContentUnavailableView(
-                "No Matches",
-                systemImage: "line.3.horizontal.decrease.circle",
-                description: Text("No stacks match your filter.")
-            )
+            ContentUnavailableView.search(text: searchText)
         }
     }
 
     private func relaunch(_ stack: Stack) {
-        guard let configFile = stack.configFile else { return }
-        guard let project = ComposeProject.load(from: configFile) else {
-            store.issue = .plain(
-                title: String(localized: "The Compose File Can’t Be Found"),
-                reason: String(localized: "It was at \(configFile.path) when this stack launched. Move it back, or launch the stack again from its new location.")
-            )
-            return
+        guard !stack.configFiles.isEmpty else { return }
+        do {
+            launchProject = try ComposeProject.load(from: stack.configFiles)
+        } catch {
+            store.issue = .plain(title: String(localized: "Couldn’t Read the Compose File"), reason: error.localizedDescription)
         }
-        launchProject = project
     }
 
     private func openComposeFile(_ stack: Stack) {
@@ -208,66 +191,81 @@ struct StacksListView: View {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = String(localized: "Choose a docker-compose.yml file")
+        panel.message = String(localized: "Choose a Compose file, such as compose.yaml")
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        guard let project = ComposeProject.load(from: url) else {
-            store.issue = .plain(
-                title: String(localized: "Couldn’t Read the Compose File"),
-                reason: String(localized: "No services could be read from that file. Make sure it’s a docker-compose.yml with a services section.")
-            )
-            return
+        openCompose(url)
+    }
+
+    private func openCompose(_ url: URL) {
+        do {
+            launchProject = try ComposeProject.load(from: url)
+        } catch {
+            store.issue = .plain(title: String(localized: "Couldn’t Read the Compose File"), reason: error.localizedDescription)
         }
-        launchProject = project
     }
 
     private var deletionBinding: Binding<Bool> {
         Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } })
     }
 
-    private var issueBinding: Binding<RuntimeIssue?> {
-        Binding(get: { store.issue }, set: { store.issue = $0 })
-    }
 }
 
 private struct StackRow: View {
     let stack: Stack
+    @Environment(AppModel.self) private var appModel
     @Environment(ContainerStore.self) private var store
     @Environment(ContainerStatsStore.self) private var stats
 
-    var body: some View {
+    private func row(isRoomy: Bool) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "rectangle.3.group")
-                .foregroundStyle(.tint)
-                .font(.title3)
-                .accessibilityHidden(true)
+            SymbolTile("rectangle.3.group", color: .indigo, isDimmed: !stack.containers.contains(where: store.looksRunning))
             VStack(alignment: .leading, spacing: 2) {
                 Text(stack.name)
                     .font(.headline)
                     .lineLimit(1)
-                Text(servicesSummary)
-                    .font(.caption)
+                Text(stack.containers.compactMap(\.serviceName).joined(separator: ", "))
+                    .font(.callout)
                     .foregroundStyle(.secondary)
-                    .contentTransition(.numericText())
-                    .appAnimation(servicesSummary)
+                    .lineLimit(1)
             }
-            Spacer()
-            if let liveStats {
-                Text(liveStats)
-                    .font(.caption.monospacedDigit())
+            .layoutPriority(1)
+            Spacer(minLength: 8)
+            if isRoomy {
+                Text(liveStats ?? "")
+                    .font(.callout.monospacedDigit())
                     .foregroundStyle(.secondary)
+                    .fixedSize()
+                    .padding(.trailing, 4)
             }
-            if stack.containers.contains(where: { store.pendingTransitions[$0.id] != nil }) {
-                ProgressView()
-                    .controlSize(.small)
-                    .accessibilityHidden(true)
+            StackStateBadge(stack: stack).frame(width: 110, alignment: .leading)
+            HStack(spacing: 0) {
+                if !startable.isEmpty {
+                    Button { Task { await store.start(startable) } } label: { Image(systemName: "play.fill").frame(width: 24) }
+                        .help(stack.runningCount == 0 ? "Start All" : "Start What’s Stopped")
+                }
+                if stack.containers.contains(where: store.looksRunning) {
+                    Button { Task { await store.stop(store.stoppableIDs(of: stack.containers)) } } label: { Image(systemName: "stop.fill").frame(width: 24) }
+                        .help("Stop All")
+                }
             }
-            StatusBadge(text: badgeText, tint: badgeTint)
+            .frame(width: 48, alignment: .trailing)
         }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(stack.name)
-        .accessibilityValue(servicesSummary)
     }
+
+    var body: some View {
+        RoomyRow(content: row)
+            .buttonStyle(.borderless)
+            .padding(.vertical, 5)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(stack.name)
+            .accessibilityValue(servicesSummary)
+            .accessibilityActions {
+                if !startable.isEmpty { Button("Start") { Task { await store.start(startable) } } }
+                if stack.runningCount > 0 { Button("Stop") { Task { await store.stop(store.stoppableIDs(of: stack.containers)) } } }
+            }
+    }
+
+    private var startable: [String] { appModel.startableIDs(of: stack) }
 
     private var servicesSummary: String {
         stack.totalCount == 1
@@ -280,23 +278,7 @@ private struct StackRow: View {
         guard !running.isEmpty else { return nil }
         let memBytes = stats.totalMemory(for: running)
         guard memBytes > 0 else { return nil }
-        let cpu = String(format: "%.0f%%", stats.totalCPU(for: running))
+        let cpu = CPUText.whole(stats.totalCPU(for: running))
         return "\(cpu) · \(ByteCountFormatStyle(style: .memory).format(Int64(memBytes)))"
-    }
-
-    private var badgeText: LocalizedStringKey {
-        switch stack.aggregateState {
-        case .running: "Running"
-        case .partial: LocalizedStringKey(String(localized: "\(stack.runningCount) of \(stack.totalCount)"))
-        case .stopped: "Stopped"
-        }
-    }
-
-    private var badgeTint: Color {
-        switch stack.aggregateState {
-        case .running: .green
-        case .partial: .orange
-        case .stopped: .gray
-        }
     }
 }

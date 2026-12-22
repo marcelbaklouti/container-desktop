@@ -10,7 +10,7 @@ nonisolated struct VolumeConfiguration: Codable, Sendable, Hashable {
     let driver: String
     let format: String
     let source: String
-    let sizeInBytes: Int
+    let sizeInBytes: Int?
     let creationDate: String
     let labels: [String: String]
 }

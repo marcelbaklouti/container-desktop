@@ -67,7 +67,7 @@ final class ContainerStatsStore {
         }
     }
 
-    private func ingest(_ line: String) {
+    func ingest(_ line: String) {
         let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.hasPrefix("["),
               let data = trimmed.data(using: .utf8),
@@ -78,19 +78,19 @@ final class ContainerStatsStore {
 
         for sample in decoded {
             var cpuPercent = 0.0
-            if let prior = previous[sample.id] {
-                let deltaUsec = Double(sample.cpuUsageUsec - prior.usec)
+            if let prior = previous[sample.id], let usec = sample.cpuUsageUsec {
+                let deltaUsec = Double(usec - prior.usec)
                 let deltaTime = now.timeIntervalSince(prior.time)
                 if deltaTime > 0 {
                     cpuPercent = max(0, deltaUsec / (deltaTime * 1_000_000) * 100)
                 }
             }
-            previous[sample.id] = (sample.cpuUsageUsec, now)
+            previous[sample.id] = sample.cpuUsageUsec.map { ($0, now) }
             cpuPercents[sample.id] = cpuPercent
             samples[sample.id] = sample
 
             var points = history[sample.id] ?? []
-            points.append(StatsPoint(time: now, memoryBytes: sample.memoryUsageBytes, cpuPercent: cpuPercent))
+            points.append(StatsPoint(time: now, memoryBytes: sample.memoryUsageBytes ?? 0, cpuPercent: cpuPercent))
             if points.count > 120 { points.removeFirst(points.count - 120) }
             history[sample.id] = points
         }
