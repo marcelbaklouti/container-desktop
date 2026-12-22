@@ -12,7 +12,7 @@ export function BentoGrid() {
             Everything else, in one place.
           </h2>
           <p className="mt-3 max-w-2xl text-lg text-fg-muted">
-            Networks, volumes, registries, and the builder. Each one a first-class part of the app.
+            Stats, search, volumes, and networks. Each one a first-class part of the app.
           </p>
         </Reveal>
 
@@ -23,7 +23,7 @@ export function BentoGrid() {
               delay={(i % 2) * 0.06}
               className={`h-full ${i % 4 === 0 || i % 4 === 3 ? "lg:col-span-7" : "lg:col-span-5"}`}
             >
-              <div className="bezel group h-full transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-1">
+              <div className="bezel h-full">
                 <div className="bezel-core flex h-full flex-col">
                   <div className="relative aspect-[2312/1304] overflow-hidden border-b border-border bg-bg">
                     <Image
@@ -31,7 +31,7 @@ export function BentoGrid() {
                       alt={card.title}
                       fill
                       sizes="(max-width: 1024px) 100vw, 620px"
-                      className="object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.03]"
+                      className="object-cover object-top"
                     />
                   </div>
                   <div className="p-6">

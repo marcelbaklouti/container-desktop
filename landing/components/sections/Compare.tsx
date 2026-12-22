@@ -42,17 +42,17 @@ export function Compare() {
 
         <Reveal delay={0.1}>
           <div className="glass mt-10 overflow-hidden rounded-2xl">
-            <table className="w-full text-sm">
+            <table className="w-full table-fixed text-sm sm:table-auto">
               <thead>
                 <tr className="border-b border-border text-left">
-                  <th scope="col" className="px-4 py-3.5 font-medium text-fg-muted sm:px-6">
+                  <th scope="col" className="w-[43%] px-4 py-3.5 font-medium text-fg-muted sm:w-auto sm:px-6">
                     <span className="sr-only">Capability</span>
                   </th>
                   {compare.columns.map((column, i) => (
                     <th
                       scope="col"
                       key={column}
-                      className={`px-3 py-3.5 text-center font-medium ${
+                      className={`px-1 py-3.5 text-center text-xs font-medium sm:px-3 sm:text-sm ${
                         i === compare.columns.length - 1 ? "text-accent-soft" : "text-fg-muted"
                       }`}
                     >
@@ -70,13 +70,13 @@ export function Compare() {
                     <th scope="row" className="px-4 py-3.5 text-left font-normal text-fg sm:px-6">
                       {row.label}
                     </th>
-                    <td className="px-3 py-3.5 text-center">
+                    <td className="px-1 py-3.5 text-center sm:px-3">
                       <Cell value={row.cli} />
                     </td>
-                    <td className="px-3 py-3.5 text-center">
+                    <td className="px-1 py-3.5 text-center sm:px-3">
                       <Cell value={row.dockerDesktop} />
                     </td>
-                    <td className="bg-accent/[0.06] px-3 py-3.5 text-center">
+                    <td className="bg-accent/[0.06] px-1 py-3.5 text-center sm:px-3">
                       <Cell value={row.containerDesktop} />
                     </td>
                   </tr>

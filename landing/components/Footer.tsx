@@ -17,10 +17,10 @@ export function Footer() {
           <div className="flex gap-12 text-sm">
             <div className="flex flex-col gap-2.5">
               <p className="text-fg-faint">Project</p>
-              <a href={site.repo} target="_blank" rel="noreferrer" className="text-fg-muted hover:text-fg">
+              <a href={site.repo} target="_blank" rel="noreferrer" className="text-fg-muted transition-colors hover:text-fg">
                 GitHub
               </a>
-              <a href={site.releases} target="_blank" rel="noreferrer" className="text-fg-muted hover:text-fg">
+              <a href={site.releases} target="_blank" rel="noreferrer" className="text-fg-muted transition-colors hover:text-fg">
                 Download
               </a>
             </div>

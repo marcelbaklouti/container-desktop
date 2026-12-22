@@ -14,7 +14,7 @@ export function FeatureStack({ features }: { features: FeatureSection[] }) {
       const element = ref.current;
       if (!element) return;
       const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
+      media.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 760px)", () => {
         const cards = gsap.utils.toArray<HTMLElement>(".stack-card", element);
         cards.forEach((card, i) => {
           if (i === cards.length - 1) return;
@@ -40,7 +40,7 @@ export function FeatureStack({ features }: { features: FeatureSection[] }) {
       {features.map((feature) => (
         <section
           key={feature.id}
-          className="stack-card sticky top-0 flex min-h-[100dvh] items-center px-5 py-16"
+          className="stack-card flex items-center px-5 py-8 sm:py-16 [@media(min-width:1024px)_and_(min-height:760px)]:sticky [@media(min-width:1024px)_and_(min-height:760px)]:top-0 [@media(min-width:1024px)_and_(min-height:760px)]:min-h-[100dvh]"
         >
           <div className="stack-panel bezel mx-auto w-full max-w-6xl will-change-transform">
             <div className="bezel-core grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-2 lg:gap-14">

@@ -21,7 +21,7 @@ export function Nav() {
             <a
               key={l.href}
               href={l.href}
-              className="transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-fg"
+              className="transition-colors hover:text-fg"
             >
               {l.label}
             </a>
@@ -34,7 +34,7 @@ export function Nav() {
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub repository"
-            className="hidden p-2 text-fg-muted transition-colors duration-300 hover:text-fg sm:inline-flex"
+            className="hidden p-2 text-fg-muted transition-colors hover:text-fg sm:inline-flex"
           >
             <Icon name="github" size={19} />
           </a>

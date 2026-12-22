@@ -22,7 +22,7 @@ export function Button({
   className?: string;
 }) {
   const base =
-    "group inline-flex items-center justify-center rounded-full text-sm font-semibold transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5 focus-visible:-translate-y-0.5 active:scale-[0.98] active:translate-y-0";
+    "group inline-flex items-center justify-center rounded-full text-sm font-semibold transition-[scale,background-color] duration-160 ease-apple active:duration-100 motion-safe:active:scale-[0.97]";
   const size = compact
     ? icon
       ? "gap-2 pl-4 pr-1.5 py-1.5"
@@ -36,8 +36,8 @@ export function Button({
       : "glass text-fg hover:bg-white/[0.07]";
   const iconWrap =
     variant === "primary"
-      ? "bg-white/18 text-white"
-      : "bg-white/8 text-fg-muted group-hover:text-fg";
+      ? "bg-white/18 text-white group-hover:bg-white/28"
+      : "bg-white/8 text-fg-muted group-hover:bg-white/14 group-hover:text-fg";
   const externalProps = external ? { target: "_blank", rel: "noreferrer" } : {};
   return (
     <Link
@@ -48,7 +48,7 @@ export function Button({
       {children}
       {icon && (
         <span
-          className={`flex items-center justify-center rounded-full transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5 group-hover:scale-105 ${iconWrap} ${compact ? "h-7 w-7" : "h-8 w-8"}`}
+          className={`flex items-center justify-center rounded-full transition-colors ${iconWrap} ${compact ? "h-7 w-7" : "h-8 w-8"}`}
         >
           <Icon name={icon} size={compact ? 14 : 16} />
         </span>

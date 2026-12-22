@@ -18,9 +18,18 @@ export type IconName =
   | "github"
   | "arrow-right"
   | "check"
-  | "shield";
+  | "shield"
+  | "folder"
+  | "search";
 
 const strokeIcons: Partial<Record<IconName, ReactNode>> = {
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />,
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m20.5 20.5-5.4-5.4" />
+    </>
+  ),
   bolt: <path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l1-8Z" />,
   layers: (
     <>

@@ -21,17 +21,17 @@ export function Hero() {
         <SplitReveal
           as="h1"
           scroll={false}
-          delay={0.15}
+          delay={0.05}
           className="mt-6 text-balance text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl"
         >
           {hero.title}
         </SplitReveal>
-        <Reveal delay={0.45}>
+        <Reveal delay={0.25}>
           <p className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-fg-muted">
             {hero.subtitle}
           </p>
         </Reveal>
-        <Reveal delay={0.6}>
+        <Reveal delay={0.33}>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button href={site.releases} icon="download" external>
               Download for macOS
@@ -41,7 +41,7 @@ export function Hero() {
             </Button>
           </div>
         </Reveal>
-        <Reveal delay={0.75}>
+        <Reveal delay={0.41}>
           <TerminalTease />
         </Reveal>
       </div>

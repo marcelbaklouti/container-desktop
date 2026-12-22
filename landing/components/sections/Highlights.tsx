@@ -17,7 +17,7 @@ export function Highlights() {
       <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {highlights.map((h, i) => (
           <Reveal key={h.title} delay={(i % 4) * 0.06} className="h-full">
-            <div className="glass h-full rounded-2xl p-6 transition-transform duration-200 ease-apple hover:-translate-y-0.5">
+            <div className="glass h-full rounded-2xl p-6">
               <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent/12 text-accent-soft">
                 <Icon name={h.icon} size={20} />
               </div>
