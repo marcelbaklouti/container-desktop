@@ -4,6 +4,12 @@ All notable changes to Container Desktop are documented here. The format is base
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] — 2026-12-22
+
+### Changed
+
+- **A new app icon.** A white container stands on a clear glass one, drawn in layers for Liquid Glass. It has its own look in dark mode and follows the clear and tinted icon styles of macOS.
+
 ## [1.8.0] — 2026-12-22
 
 Built for `container` 1.8.0; the version number follows Apple’s runtime. Runtimes back to 1.0.0 keep working.
