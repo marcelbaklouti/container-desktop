@@ -4,6 +4,53 @@ All notable changes to Container Desktop are documented here. The format is base
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] — 2026-12-22
+
+Built for `container` 1.8.0; the version number follows Apple’s runtime. Runtimes back to 1.0.0 keep working.
+
+### Added
+
+- **Files.** Every running container has a Files tab that works like the Finder: folders unfold in place, columns sort, and a dot marks what changed since the image was built. Edit a text file and save it with ⌘S, press Space for Quick Look, search, rename, and drag files in and out. Volumes open the same way.
+- **Docker Hub inside the app.** Download Image shows popular images with their real logos, searches Docker Hub, and lets you choose a version. Ports, data folders, and the settings an image needs are suggested when you run it.
+- **Paste a `docker run` command** and it becomes a filled-in Run sheet.
+- **Containers find each other by name.** Everything the app starts can reach its neighbors on the same network by container or service name, and the Mac at `host.docker.internal`.
+- **Restart policies and health checks** work for containers and stacks while Container Desktop is open.
+- **Much more of Compose:** profiles, `include`, `extends`, override files, `env_file`, `healthcheck`, `restart`, `entrypoint`, `user`, `working_dir`, and `depends_on` conditions.
+- **Go To (⌘K)** jumps to any container, stack, image, or volume.
+- **Containers open in their own window**, with details, logs, stats, files, and terminal.
+- **Save a container as an image**, export it, and download an image again to update it.
+- **Volumes can be copied, backed up to a file, and restored.**
+- **Machines can be edited after they are created**, and show the settings they run with.
+- **Local Kubernetes clusters**, on runtimes that support them (`container` 1.8 and later).
+- **Free Up Space** lists what can go and how much each part gives back before anything is deleted.
+- **System Log and Defaults.** Read what the container system reports, and set the processors and memory new containers and builds get.
+- **Shortcuts and Spotlight.** Start, stop, restart, and list containers from your own shortcuts.
+- **Sorting, and Show Running Only**, in the View menu.
+
+### Changed
+
+- **A new look for every screen**, with product logos, one word for each state, clearer details, and layouts that hold still while things load, start, and stop.
+- **Motion with a purpose.** Buttons, states, and progress hand over to each other in place, quickly and without overlapping. What you do all day, such as switching areas or using Go To, happens at once. With Reduce Motion on, things fade and nothing slides.
+- **Dates, times, numbers, and sizes follow your Mac’s settings.** New containers can use your Mac’s time zone too, one at a time or for all of them in Settings.
+- **Migration stops each Docker container before copying its volumes**, so a database arrives complete. If anything goes wrong, the original runs in Docker again. Nothing in Docker is deleted.
+- **Terminals have room to breathe** and can be opened in the Terminal app.
+- **Errors say what is in the way**, for example which container still uses a volume, and what to do about it. The runtime’s nested error codes are kept for the details.
+
+### Fixed
+
+- **Images that share the same content are told apart.** Two tags of one image were treated as a single entry, so an action could reach the wrong one.
+- **Containers that run as a named user no longer hide the whole list.** One container started with `--user node`, or from an image that sets its own user, made every container disappear from the app.
+- **The first start of the container system works from the app.** On a Mac without a Linux kernel installed, Apple’s command asked a question the app couldn’t answer and failed. The app now installs Apple’s recommended kernel as part of the first start.
+- **Updating the runtime stops it first.** The app used to install over a running system. It now asks, stops the system, installs, and starts it again — also when the update is cancelled — and a failed update can be retried.
+- **Duplicate and Copy Run Command keep bind mounts.** Folders shared from the Mac were silently left out.
+- **A failed stack relaunch keeps the old container.** The running service is replaced only once its new image is pulled or built.
+- **More Compose files load correctly:** `[a, b]` lists, trailing comments, unindented lists, `---` headers, Windows line endings, long-form volumes, `tmpfs`, and `protocol`/`host_ip` on ports. Relative paths such as `./data` and `~/data` resolve against the compose file. A duplicated service name no longer crashes the app.
+- **Registries on `localhost` work with `container` 1.3.0 and later**, which stopped falling back to HTTP. Registries on any other host still require HTTPS.
+- **The builder shows Stopped when it is stopped.**
+- **The version-mismatch warning works with `container` 1.4.0 and later.**
+- **Live stats survive a container that reports partial data**, instead of going blank for all of them.
+- **Closing a terminal ends its shell** instead of leaving the process running.
+
 ## [1.0.5] — 2026-07-02
 
 ### Added
